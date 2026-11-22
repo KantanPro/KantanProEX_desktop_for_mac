@@ -17,8 +17,8 @@
     "build:linux": "scripts/fetch-php-linux.sh && scripts/build-site.sh && (chmod -R u+rwX dist/linux-unpacked 2>/dev/null; rm -rf dist/linux-unpacked) && env -u ELECTRON_RUN_AS_NODE electron-builder --linux AppImage --x64"
   },
   "devDependencies": {
-    "electron": "35.7.5",
-    "electron-builder": "^25.1.8"
+    "electron": "45.4.1",
+    "electron-builder": "^26.18.0"
   },
   "build": {
     "appId": "com.kantanpro.kantanproex.desktop",

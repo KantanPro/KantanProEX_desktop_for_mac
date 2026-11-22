@@ -13,8 +13,10 @@ if (process.env.KTP_TEST_USER_DATA) {
 } else if (!app.isPackaged) {
   app.setPath('userData', path.join(app.getPath('appData'), 'KantanProEX-dev'));
 }
-// 自動テスト用: KTP_DEBUG_PORT（開発時、またはテスト用データ指定時のみ）で Playwright から接続できる
-if (process.env.KTP_DEBUG_PORT && (!app.isPackaged || process.env.KTP_TEST_USER_DATA)) {
+// 自動テスト用: KTP_DEBUG_PORT で Playwright から接続できる。開発時（未パッケージ）は KTP_DEBUG_PORT だけで開く。
+// 配布版は、テスト用データ（KTP_TEST_USER_DATA）に加えて KTP_E2E_DEBUG=1 を明示したときだけ開く
+// （環境変数ひとつで本人の配布版にデバッグポートが開かないように。scripts/test-dist.sh が両方付ける）
+if (process.env.KTP_DEBUG_PORT && (!app.isPackaged || (process.env.KTP_TEST_USER_DATA && process.env.KTP_E2E_DEBUG === '1'))) {
   app.commandLine.appendSwitch('remote-debugging-port', process.env.KTP_DEBUG_PORT);
 }
 app.setName('KantanProEX');
@@ -97,9 +99,39 @@ function setLoadingMessage(msg) {
 }
 
 // ---- PHP サーバー ----
+let phpRestarted = false;
+let phpRestarting = false;
+/** 実行中に PHP が落ちたとき: 記録して 1 回だけ自動で再起動し、ウィンドウを読み込み直す。2 回目は知らせる */
+async function onPhpExit(code, signal) {
+  if (quitting || phpRestarting) return;
+  log(`PHP が異常終了しました code=${code} signal=${signal}`);
+  if (phpRestarted) {
+    log('PHP が再び落ちました。自動の再起動はもう行いません');
+    dialog.showMessageBox(mainWindow && !mainWindow.isDestroyed() ? mainWindow : null, {
+      type: 'error',
+      message: t('KantanProEX の内部サーバーが止まりました'),
+      detail: `${t('自動で再起動しましたが、また止まりました。アプリを終了して、もう一度起動してください。')}\n\n${t('記録: {file}', { file: path.join(paths.logs, 'app.log') })}`,
+    }).catch(() => {});
+    return;
+  }
+  phpRestarted = true;
+  phpRestarting = true;
+  try {
+    await stopPhp();
+    await startPhp();
+    log('PHP を自動で再起動しました');
+    if (mainWindow && !mainWindow.isDestroyed()) mainWindow.loadURL(loginUrl()).catch(() => {});
+  } catch (e) {
+    log(`PHP の再起動に失敗 ${e.message || e}`);
+    dialog.showErrorBox(t('KantanProEX の内部サーバーが止まりました'), `${e.message || e}\n\n${t('記録: {file}', { file: path.join(paths.logs, 'app.log') })}`);
+  } finally {
+    phpRestarting = false;
+  }
+}
+
 async function startPhp() {
   const port = await findPort(PREFERRED_PORT);
-  server = await startServer(paths, port, lanSecret, voiceSecret);
+  server = await startServer(paths, port, lanSecret, voiceSecret, onPhpExit);
   log(`PHP server ${server.baseUrl}`);
   await startLan();
   await startVoice();
@@ -260,6 +292,23 @@ async function confirmQuit() {
   if (r.response === 0) app.quit();
 }
 
+/** 設定のオンは、画面内の URL だけで切り替わらないよう確認を挟む（オフは確認なし）。続けてよければ true */
+async function confirmEnable(on, message, detail) {
+  if (!on) return true;
+  const r = await dialog.showMessageBox(mainWindow, {
+    type: 'question',
+    message,
+    detail,
+    buttons: [t('オンにする'), t('キャンセル')],
+    defaultId: 1,
+    cancelId: 1,
+  });
+  if (r.response === 0) return true;
+  log(`${message} → キャンセル`);
+  if (mainWindow && server) mainWindow.webContents.reload();
+  return false;
+}
+
 // ---- ウィンドウ ----
 function webPreferences() {
   return { contextIsolation: true, nodeIntegration: false, sandbox: true, spellcheck: false };
@@ -291,13 +340,34 @@ function guardNavigation(contents) {
     // LAN 共有のオン/オフ（設定画面のボタン。PHP からは窓口を操作しないので、ここで受ける）
     if (isAppUrl(url) && /[?&]ktp_desktop_lan=(on|off)\b/.test(url)) {
       e.preventDefault();
-      setLanEnabled(/ktp_desktop_lan=on/.test(url)).catch((err) => log(`LAN 共有の切り替えに失敗 ${err.message}`));
+      const on = /ktp_desktop_lan=on/.test(url);
+      confirmEnable(on, t('LAN 共有をオンにしますか？'), t('同じネットワーク（Wi-Fi・社内 LAN）の端末から、この PC の KantanProEX を開けるようになります。信頼できるネットワークでだけオンにしてください。'))
+        .then((ok) => ok && setLanEnabled(on))
+        .catch((err) => log(`LAN 共有の切り替えに失敗 ${err.message}`));
+      return;
+    }
+    // LAN 共有の「Tailscale（100.64.0.0/10）からの接続も許可する」（既定はオフ。オンにするときだけ確認する）
+    if (isAppUrl(url) && /[?&]ktp_desktop_lan_ts=(on|off)\b/.test(url)) {
+      e.preventDefault();
+      const on = /ktp_desktop_lan_ts=on/.test(url);
+      confirmEnable(on, t('Tailscale からの接続を許可しますか？'), t('Tailscale のネットワーク（Tailnet）につながった端末からも、この PC の KantanProEX に接続できるようになります。自分で Tailscale を使っているときだけ許可してください。'))
+        .then(async (ok) => {
+          if (!ok) return;
+          log(`LAN 共有: Tailscale からの接続を${on ? '許可' : '拒否'}にする`);
+          lan.writeConfig(paths, { tailscale: on });
+          await startLan();
+          if (mainWindow && server) mainWindow.loadURL(`${server.baseUrl}/wp-admin/admin.php?page=ktp-dt-lan`);
+        })
+        .catch((err) => log(`Tailscale の切り替えに失敗 ${err.message}`));
       return;
     }
     // 音声操作のオン/オフ（LAN 共有と同じ方式）
     if (isAppUrl(url) && /[?&]ktp_desktop_voice=(on|off)\b/.test(url)) {
       e.preventDefault();
-      setVoiceEnabled(/ktp_desktop_voice=on/.test(url)).catch((err) => log(`音声操作の切り替えに失敗 ${err.message}`));
+      const on = /ktp_desktop_voice=on/.test(url);
+      confirmEnable(on, t('音声操作をオンにしますか？'), t('Siri のショートカットなど、この PC の中のほかのアプリから、KantanProEX の画面を開く操作を受け付けるようになります。'))
+        .then((ok) => ok && setVoiceEnabled(on))
+        .catch((err) => log(`音声操作の切り替えに失敗 ${err.message}`));
       return;
     }
     if (!isAppUrl(url)) {
@@ -337,7 +407,7 @@ function guardNavigation(contents) {
     } else {
       if (params.selectionText) items.push({ role: 'copy', label: t('コピー') });
       if (params.linkURL && /^(https?|mailto|tel):/.test(params.linkURL)) {
-        items.push({ label: t('リンクのアドレスをコピー'), click: () => clipboard.writeText(params.linkURL.replace(/^mailto:/, '')) });
+        items.push({ label: t('リンクのアドレスをコピー'), click: () => Promise.resolve(clipboard.writeText(params.linkURL.replace(/^mailto:/, ''))).catch(() => {}) });
       }
       if (params.mediaType === 'image' && params.srcURL) items.push({ role: 'copyImage', label: t('画像をコピー') });
       if (items.length) items.push({ type: 'separator' });
@@ -438,7 +508,8 @@ function createWindow() {
   mainWindow.webContents.on('unresponsive', () => log('画面が応答しません'));
   // 調査用（テスト起動で KTP_TEST_CONSOLE を付けたときだけ）: 画面のコンソール出力を app.log に残す
   if (process.env.KTP_TEST_CONSOLE && (!app.isPackaged || process.env.KTP_TEST_USER_DATA)) {
-    mainWindow.webContents.on('console-message', (_e, level, message) => log(`console[${level}] ${String(message).slice(0, 500)}`));
+    // Electron 35 以降は第 1 引数のイベントに level・message が入る（従来の位置引数は非推奨）。どちらの形でも読めるようにする
+    mainWindow.webContents.on('console-message', (e, level, message) => log(`console[${e && e.level !== undefined ? e.level : level}] ${String(e && e.message !== undefined ? e.message : message).slice(0, 500)}`));
   }
   mainWindow.webContents.on('did-fail-load', (_e, code, desc, url, isMain) => isMain && log(`画面の読み込み失敗 ${code} ${desc} ${String(url).slice(0, 120)}`));
 }
@@ -850,6 +921,17 @@ app.whenReady().then(() => {
   if (!app.isPackaged && process.platform === 'darwin' && ICON_DATA_URL) {
     app.dock.setIcon(path.join(__dirname, 'assets', 'icon', 'icon-1024.png'));
   }
+
+  // 権限の要求（カメラ・マイク・位置情報・通知など）は、アプリが使うものだけ許可し、あとは拒否する。
+  // 使っているのは、画面の「コピー」ボタンのクリップボードへの書き込みと、全画面表示だけ
+  const ALLOWED_PERMISSIONS = new Set(['clipboard-sanitized-write', 'fullscreen']);
+  const permOk = (permission, url) => ALLOWED_PERMISSIONS.has(permission) && isAppUrl(url || '');
+  session.defaultSession.setPermissionRequestHandler((wc, permission, cb, details) => {
+    const ok = permOk(permission, (details && details.requestingUrl) || wc.getURL());
+    if (!ok) log(`権限の要求を拒否 ${permission}`);
+    cb(ok);
+  });
+  session.defaultSession.setPermissionCheckHandler((wc, permission, origin, details) => permOk(permission, origin || (details && details.requestingUrl) || ''));
 
   // 画面から外部への読み込みは一切させない（127.0.0.1 の自分自身だけ）。
   // プラグインや WordPress が外部の画像・スクリプトを読もうとしても通信が出ないことを、ここで保証する

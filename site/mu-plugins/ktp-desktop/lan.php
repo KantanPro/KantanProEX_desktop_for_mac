@@ -9,7 +9,8 @@
  * LAN から来た要求:
  * - 自動ログインは使えない。パスワードでのログインが必要
  * - ログインできるのは、「スタッフ管理」でオンにしていて、親機のオーナーが「LAN で使う」を許可したスタッフだけ。管理者は、オーナー許可（既定オフ）をオンにし LAN 用パスワードを決めたときだけ
- * - 失敗は IP・ログイン名ごとに 5 回で 15 分止める
+ * - 失敗は IP ごと・IP とログイン名の組ごとに 5 回で 15 分止める。ログイン名だけの合計は 20 回（別の端末から他人が本人を締め出せないよう、多めにしてある）
+ * - ログイン失敗・止めた・止めている間の試行は、アプリの記録（logs/app.log）に残す
  * - 設定（manage_options の画面）・WordPress の管理画面は開けない。開けるのは自分のプロフィール（パスワード変更）だけ
  * 親機の画面（127.0.0.1）は今までどおり、自動ログイン。
  */
@@ -21,6 +22,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 const KTP_DT_LAN_NONCE   = 'ktp_dt_lan';
 const KTP_DT_LAN_META    = 'ktp_dt_lan_allowed';
 const KTP_DT_LAN_MAX_FAIL = 5;
+const KTP_DT_LAN_MAX_FAIL_USER = 20; // ログイン名だけの失敗の上限（他人が本人を締め出せないよう、IP との組より多めにする）
 const KTP_DT_LAN_LOCK_SEC = 900;
 const KTP_DT_LAN_MIN_PASS = 10;
 const KTP_DT_LAN_PAGE    = 'ktp-dt-lan';
@@ -97,14 +99,42 @@ function ktp_dt_lan_generic_error() {
 // LAN から来た要求の制限
 // ---------------------------------------------------------------------------
 
+/** アプリの記録（logs/app.log。Electron の log() と同じ書式）に 1 行残す */
+function ktp_dt_lan_log( $msg ) {
+	if ( ! defined( 'KTP_DESKTOP_TOKEN_FILE' ) ) {
+		return;
+	}
+	$dir = dirname( KTP_DESKTOP_TOKEN_FILE ) . '/logs';
+	if ( ! is_dir( $dir ) ) {
+		return;
+	}
+	$line = '[' . gmdate( 'Y-m-d\TH:i:s' ) . '.000Z] ' . preg_replace( '/[\x00-\x1f\x7f]+/', ' ', (string) $msg ) . "\n";
+	@file_put_contents( $dir . '/app.log', $line, FILE_APPEND | LOCK_EX ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged,WordPress.WP.AlternativeFunctions
+}
+
+function ktp_dt_lan_remote_ip() {
+	return isset( $_SERVER['REMOTE_ADDR'] ) ? (string) $_SERVER['REMOTE_ADDR'] : '';
+}
+
+/** 記録用に短くしたログイン名 */
+function ktp_dt_lan_log_name( $login ) {
+	return mb_substr( preg_replace( '/[\x00-\x1f\x7f]+/', ' ', (string) $login ), 0, 60 );
+}
+
+/** 失敗の数え方: キー => 上限。IP ごと、IP とログイン名の組ごと、ログイン名だけ（多め） */
 function ktp_dt_lan_fail_keys( $login ) {
-	$ip = isset( $_SERVER['REMOTE_ADDR'] ) ? (string) $_SERVER['REMOTE_ADDR'] : '';
-	return array( 'ktp_lan_f_ip_' . md5( $ip ), 'ktp_lan_f_u_' . md5( strtolower( (string) $login ) ) );
+	$ip = ktp_dt_lan_remote_ip();
+	$u  = strtolower( (string) $login );
+	return array(
+		'ktp_lan_f_ip_' . md5( $ip )               => KTP_DT_LAN_MAX_FAIL,
+		'ktp_lan_f_ipu_' . md5( $ip . '|' . $u )   => KTP_DT_LAN_MAX_FAIL,
+		'ktp_lan_f_u2_' . md5( $u )                => KTP_DT_LAN_MAX_FAIL_USER,
+	);
 }
 
 function ktp_dt_lan_is_locked( $login ) {
-	foreach ( ktp_dt_lan_fail_keys( $login ) as $key ) {
-		if ( (int) get_transient( $key ) >= KTP_DT_LAN_MAX_FAIL ) {
+	foreach ( ktp_dt_lan_fail_keys( $login ) as $key => $max ) {
+		if ( (int) get_transient( $key ) >= $max ) {
 			return true;
 		}
 	}
@@ -119,6 +149,7 @@ add_filter(
 			return $user;
 		}
 		if ( ktp_dt_lan_is_locked( $login ) ) {
+			ktp_dt_lan_log( 'LAN ログイン: 止めている間の試行を拒否 user=' . ktp_dt_lan_log_name( $login ) . ' ip=' . ktp_dt_lan_remote_ip() );
 			return new WP_Error( 'ktp_lan_locked', '失敗が続いたため、しばらく止めています。15 分ほど待ってからやり直してください。' );
 		}
 		if ( $user instanceof WP_User ) {
@@ -137,8 +168,13 @@ add_action(
 		if ( ! ktp_dt_is_lan() || '' === (string) $login ) {
 			return;
 		}
-		foreach ( ktp_dt_lan_fail_keys( $login ) as $key ) {
-			set_transient( $key, (int) get_transient( $key ) + 1, KTP_DT_LAN_LOCK_SEC );
+		ktp_dt_lan_log( 'LAN ログイン失敗 user=' . ktp_dt_lan_log_name( $login ) . ' ip=' . ktp_dt_lan_remote_ip() );
+		foreach ( ktp_dt_lan_fail_keys( $login ) as $key => $max ) {
+			$n = (int) get_transient( $key ) + 1;
+			set_transient( $key, $n, KTP_DT_LAN_LOCK_SEC );
+			if ( $n === $max ) {
+				ktp_dt_lan_log( 'LAN ログイン: 失敗が続いたので ' . ( KTP_DT_LAN_LOCK_SEC / 60 ) . ' 分止める user=' . ktp_dt_lan_log_name( $login ) . ' ip=' . ktp_dt_lan_remote_ip() . ' 種類=' . ( 0 === strpos( $key, 'ktp_lan_f_ipu_' ) ? 'IPとログイン名' : ( 0 === strpos( $key, 'ktp_lan_f_ip_' ) ? 'IP' : 'ログイン名' ) ) );
+			}
 		}
 	}
 );
@@ -147,7 +183,7 @@ add_action(
 	'wp_login',
 	function ( $login ) {
 		if ( ktp_dt_is_lan() ) {
-			foreach ( ktp_dt_lan_fail_keys( $login ) as $key ) {
+			foreach ( array_keys( ktp_dt_lan_fail_keys( $login ) ) as $key ) {
 				delete_transient( $key );
 			}
 		}
@@ -563,6 +599,15 @@ function ktp_dt_lan_page_html() {
 		<p style="margin:6px 0 0;"><a href="<?php echo esc_url( $toggle ); ?>" style="display:inline-block;background:<?php echo $on ? '#6b7280' : '#2563eb'; ?>;color:#fff;padding:6px 18px;border-radius:4px;text-decoration:none;"><?php echo $on ? 'LAN 共有をオフにする' : 'LAN 共有をオンにする'; ?></a></p>
 	</div>
 
+	<?php
+	$ts_on     = ! empty( $st['tailscale'] );
+	$ts_toggle = home_url( '/?ktp_desktop_lan_ts=' . ( $ts_on ? 'off' : 'on' ) );
+	?>
+	<div style="border:1px solid #d1d5db;background:#f9fafb;padding:10px 16px;border-radius:6px;margin:12px 0;">
+		<p style="margin:0 0 4px;"><label><input type="checkbox" <?php checked( $ts_on ); ?> onclick="location.href='<?php echo esc_url( $ts_toggle ); ?>';return false;"> Tailscale（100.64.0.0/10）からの接続も許可する</label></p>
+		<p style="margin:0;color:#6b7280;font-size:12px;">既定はオフです。自分で Tailscale を使っているときだけオンにしてください。オンにすると、同じ Tailscale のネットワーク（Tailnet）の端末から接続できます。オフのときは、同じ事務所の LAN だけです。切り替えると、窓口を立て直します。</p>
+	</div>
+
 	<h3 style="margin:18px 0 6px;">iPad・iPhone をつなぐ（最初の 1 回だけ）</h3>
 	<?php $profiles = isset( $st['profileUrls'] ) && is_array( $st['profileUrls'] ) ? $st['profileUrls'] : array(); ?>
 	<?php if ( $on && $urls ) : ?>
@@ -626,7 +671,7 @@ function ktp_dt_lan_page_html() {
 	<ul style="margin:0 0 12px 20px;">
 		<li>インターネットには公開しません。ルーターの「ポート転送」「ポートの開放」は設定しないでください（設定しても、事務所の外からの接続は受け付けません）。</li>
 		<li>来客用の Wi-Fi と事務所の Wi-Fi は分けてください。同じ Wi-Fi につながる端末からは、ログイン画面が見えます。</li>
-		<li>通信は暗号化されます。ログインに 5 回失敗すると、15 分間そのログイン名・端末からは入れません。</li>
+		<li>通信は暗号化されます。ログインに 5 回失敗すると、15 分間その端末からは入れません。</li>
 		<li>この PC が眠る・終了すると、他の PC から使えなくなります。オンの間は、この PC が自動で眠らないようにしています。</li>
 		<li>同時に使う人が多いと、画面の反応が遅くなることがあります（特に Windows）。</li>
 		<li>パスワードは、使い回しのない、他人に推測されにくいものにしてください。</li>

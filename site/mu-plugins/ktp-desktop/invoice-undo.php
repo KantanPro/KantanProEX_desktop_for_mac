@@ -19,7 +19,7 @@ function ktp_dt_invoice_undo_key( $client_id ) {
 add_action(
 	'wp_ajax_ktp_set_invoice_completed',
 	function () {
-		if ( ! current_user_can( 'edit_posts' ) && ! current_user_can( 'ktpwp_access' ) ) {
+		if ( ! ktp_dt_can_access() ) {
 			return;
 		}
 		$client_id = isset( $_POST['client_id'] ) ? absint( wp_unslash( $_POST['client_id'] ) ) : 0;
@@ -45,7 +45,7 @@ add_action(
 add_action(
 	'wp_ajax_ktp_dt_unmark_invoiced',
 	function () {
-		if ( ! current_user_can( 'edit_posts' ) && ! current_user_can( 'ktpwp_access' ) ) {
+		if ( ! ktp_dt_can_access() ) {
 			wp_send_json_error( array( 'message' => '権限がありません。' ), 403 );
 		}
 		if ( ! isset( $_POST['nonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['nonce'] ) ), 'ktp_ajax_nonce' ) ) {

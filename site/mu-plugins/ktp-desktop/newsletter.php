@@ -16,7 +16,7 @@ const KTP_DT_NEWSLETTER_NONCE = 'ktp_dt_newsletter';
 const KTP_DT_NEWSLETTER_SIG   = 'ktp_dt_newsletter_signature';
 
 function ktp_dt_nl_can() {
-	return is_user_logged_in() && ( current_user_can( 'edit_posts' ) || current_user_can( 'ktpwp_access' ) );
+	return is_user_logged_in() && ktp_dt_can_access();
 }
 
 function ktp_dt_nl_clean( $s ) {

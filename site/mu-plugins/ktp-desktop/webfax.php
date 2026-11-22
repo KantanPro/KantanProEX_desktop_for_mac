@@ -30,7 +30,7 @@ function ktp_dt_fax_can() {
 	if ( class_exists( 'KTPWP_Settings' ) && ! KTPWP_Settings::is_japan_business() ) {
 		return false;
 	}
-	return is_user_logged_in() && ( current_user_can( 'edit_posts' ) || current_user_can( 'ktpwp_access' ) ) && ktp_dt_is_paid();
+	return is_user_logged_in() && ktp_dt_can_access() && ktp_dt_is_paid();
 }
 
 function ktp_dt_fax_settings() {

@@ -76,7 +76,7 @@ add_action(
 );
 
 function ktp_dt_tasks_can_edit() {
-	return is_user_logged_in() && ( current_user_can( 'edit_posts' ) || current_user_can( 'ktpwp_access' ) || current_user_can( 'manage_options' ) );
+	return is_user_logged_in() && ( ktp_dt_can_access() || current_user_can( 'manage_options' ) );
 }
 
 function ktp_dt_tasks_order_exists( $order_id ) {

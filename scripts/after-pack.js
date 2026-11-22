@@ -22,17 +22,33 @@ function security(args) {
   return execFileSync('security', args, { encoding: 'utf8' });
 }
 
-// Linux: 実行ファイルを kantanproex.bin に改名し、--no-sandbox を付けて起動する小さなスクリプトを kantanproex に置く。
+// Linux: 実行ファイルを kantanproex.bin に改名し、起動用の小さなスクリプトを kantanproex に置く。
 // Ubuntu 23.10 以降などは非特権のユーザー名前空間が AppArmor で制限され、AppImage では chrome-sandbox に SUID も
 // 付けられないので、Chromium のサンドボックスが立ち上がらず起動できない（画面のプロセスが落ちる）。
+// そこで、ユーザー名前空間が使えるとき（kernel.apparmor_restrict_unprivileged_userns が 1 でない・kernel.unprivileged_userns_clone が 0 でない・
+// user.max_user_namespaces が 0 でない・unshare --user で実際に作れる）はサンドボックスを有効のまま起動し、使えないときだけ --no-sandbox を付ける。
 // main.js の app.commandLine.appendSwitch('no-sandbox') では、先に起動する zygote に効かないので、起動時の引数で渡す。
 // 画面が開くのは同梱 PHP の 127.0.0.1 だけで、外部への読み込みは webRequest で止めている。
 function wrapLinuxExecutable(context) {
   const name = context.packager.executableName;
   const exe = path.join(context.appOutDir, name);
   fs.renameSync(exe, `${exe}.bin`);
-  fs.writeFileSync(exe, `#!/bin/sh\nexec "$(dirname "$(readlink -f "$0")")/${name}.bin" --no-sandbox "$@"\n`, { mode: 0o755 });
-  console.log(`  • 起動スクリプトを置きました（--no-sandbox） ${exe}`);
+  const script = [
+    '#!/bin/sh',
+    'dir="$(dirname "$(readlink -f "$0")")"',
+    'flag=""',
+    'if [ "$(cat /proc/sys/kernel/apparmor_restrict_unprivileged_userns 2>/dev/null)" = "1" ] \\',
+    '  || [ "$(cat /proc/sys/kernel/unprivileged_userns_clone 2>/dev/null)" = "0" ] \\',
+    '  || [ "$(cat /proc/sys/user/max_user_namespaces 2>/dev/null)" = "0" ]; then',
+    '  flag="--no-sandbox"',
+    'elif command -v unshare >/dev/null 2>&1 && ! unshare --user true >/dev/null 2>&1; then',
+    '  flag="--no-sandbox"',
+    'fi',
+    `exec "$dir/${name}.bin" $flag "$@"`,
+    '',
+  ].join('\n');
+  fs.writeFileSync(exe, script, { mode: 0o755 });
+  console.log(`  • 起動スクリプトを置きました（ユーザー名前空間が使えないときだけ --no-sandbox） ${exe}`);
 }
 
 exports.default = async function afterPack(context) {

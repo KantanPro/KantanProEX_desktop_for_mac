@@ -24,7 +24,7 @@ function ktp_dt_csv_cell( $v ) {
 add_action(
 	'wp_ajax_' . KTP_DT_CSV_ACTION,
 	function () {
-		if ( ! current_user_can( 'edit_posts' ) && ! current_user_can( 'ktpwp_access' ) ) {
+		if ( ! ktp_dt_can_access() ) {
 			wp_die( '権限がありません。', '', array( 'response' => 403 ) );
 		}
 		check_admin_referer( KTP_DT_CSV_ACTION );

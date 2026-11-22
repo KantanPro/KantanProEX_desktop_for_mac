@@ -10,7 +10,7 @@ chmod -R u+rwX "$TEST_DIR" 2>/dev/null || true
 rm -rf "$TEST_DIR" && mkdir -p "$TEST_DIR"
 # テストの起動で kantanpro.com の更新確認を叩かない（叩くとダウンロードの統計の「起動した台数」に数えられてしまう）
 echo '{"enabled": false}' > "$TEST_DIR/update-state.json"
-env -u ELECTRON_RUN_AS_NODE KTP_TEST_USER_DATA="$TEST_DIR" KTP_DEBUG_PORT=9556 KTP_TEST_DOWNLOAD_DIR="$PWD/work/app-dl" \
+env -u ELECTRON_RUN_AS_NODE KTP_TEST_USER_DATA="$TEST_DIR" KTP_E2E_DEBUG=1 KTP_DEBUG_PORT=9556 KTP_TEST_DOWNLOAD_DIR="$PWD/work/app-dl" \
   dist/mac/KantanProEX.app/Contents/MacOS/KantanProEX > work/test-dist.log 2>&1 &
 APP_PID=$!
 for i in $(seq 1 120); do grep -q "アプリの画面を表示" "$TEST_DIR/logs/app.log" 2>/dev/null && break; sleep 1; done

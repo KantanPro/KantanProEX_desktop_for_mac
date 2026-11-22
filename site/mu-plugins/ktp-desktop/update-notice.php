@@ -52,7 +52,7 @@ function ktp_dt_update_available() {
 add_action(
 	'wp_footer',
 	function () {
-		if ( is_admin() || ! is_user_logged_in() || ! current_user_can( 'edit_posts' ) ) {
+		if ( is_admin() || ! is_user_logged_in() || ! ktp_dt_can_access() ) {
 			return;
 		}
 		// LAN（iPad など）から見ているときは、その端末でアプリを更新できないので何もしない

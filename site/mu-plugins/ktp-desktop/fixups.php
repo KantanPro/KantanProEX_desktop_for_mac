@@ -31,3 +31,15 @@ add_action(
 	},
 	5
 );
+
+/**
+ * KantanProEX を使ってよいユーザーか。本体の ktpwp_current_user_can_access()（edit_others_posts || ktpwp_access）に合わせる。
+ * 本体が古い・無効で関数が無いときは同じ条件で自前に判定する（LAN スタッフは editor ロール + ktpwp_access）。
+ * 呼ぶのは実行時（フック内）なので、本体の読み込み順には依存しない。
+ */
+function ktp_dt_can_access() {
+	if ( function_exists( 'ktpwp_current_user_can_access' ) ) {
+		return (bool) ktpwp_current_user_can_access();
+	}
+	return current_user_can( 'edit_others_posts' ) || current_user_can( 'ktpwp_access' );
+}
