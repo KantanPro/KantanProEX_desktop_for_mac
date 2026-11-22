@@ -1,11 +1,11 @@
 {
-  "version": "1.0.74",
-  "released": "2026-11-20",
-  "notes": "1.0.74 になりました。アプリの起動が間に合わなかったとき、内部の処理が終了後も残り、次の起動に影響することがあったのを直しました。入力した内容には影響ありません。",
-  "notes_en": "KantanProEX 1.0.74 fixes an issue where, when the app failed to start in time, a background process could stay running after the app closed and affect the next launch. Your data is not affected.",
+  "version": "1.0.75",
+  "released": "2026-11-22",
+  "notes": "1.0.75 になりました。セキュリティの修正です。ダミーデータ作成の仕組みが、ほかの Web ページから動かされるおそれがあったのを直しました。あわせて、データのリストアはファイルの中身を確かめてから既存のデータを置き換えるようにし、案件ファイルの保存先を保護しました。入力した内容には影響ありません。",
+  "notes_en": "KantanProEX 1.0.75 is a security update. It prevents the dummy-data tool from being triggered by other web pages, checks a backup file before replacing your data when restoring, and protects the folder where order files are stored. Your data is not affected.",
   "url": "https://www.kantanpro.com/dl/kantanproex-dt-mac",
-  "version_win": "1.0.74",
+  "version_win": "1.0.75",
   "url_win": "https://www.kantanpro.com/dl/kantanproex-dt-windows",
-  "version_linux": "1.0.74",
+  "version_linux": "1.0.75",
   "url_linux": "https://www.kantanpro.com/dl/kantanproex-dt-linux"
 }
