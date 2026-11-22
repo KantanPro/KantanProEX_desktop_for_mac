@@ -1,7 +1,7 @@
 {
   "name": "kantanproex-desktop",
   "productName": "KantanProEX",
-  "version": "1.0.75",
+  "version": "1.0.76",
   "description": "KantanProEX のデスクトップ版（ブラウザもネットも不要）",
   "main": "main.js",
   "private": true,
@@ -68,7 +68,8 @@
           "from": "bin",
           "to": "bin"
         }
-      ]
+      ],
+      "minimumSystemVersion": "13.0"
     },
     "dmg": {
       "title": "KantanProEX",
