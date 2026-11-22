@@ -1,11 +1,11 @@
 {
-  "version": "1.0.75",
-  "released": "2026-11-22",
-  "notes": "1.0.75 になりました。セキュリティの修正です。ダミーデータ作成の仕組みが、ほかの Web ページから動かされるおそれがあったのを直しました。あわせて、データのリストアはファイルの中身を確かめてから既存のデータを置き換えるようにし、案件ファイルの保存先を保護しました。入力した内容には影響ありません。",
-  "notes_en": "KantanProEX 1.0.75 is a security update. It prevents the dummy-data tool from being triggered by other web pages, checks a backup file before replacing your data when restoring, and protects the folder where order files are stored. Your data is not affected.",
+  "version": "1.0.76",
+  "released": "2026-11-23",
+  "notes": "1.0.76 になりました。セキュリティの修正です。アプリ内部のサーバーをほかの Web ページから操作されないようにし、LAN 共有・音声操作をオンにするときは確認を出すようにしました。部品（Electron）も新しくしました。Mac は macOS 13 以降が必要です。入力した内容には影響ありません。",
+  "notes_en": "KantanProEX 1.0.76 is a security update. The app's built-in server can no longer be reached from other web pages, and turning on LAN sharing or voice control now asks for confirmation. The bundled Electron has been updated. On Mac, macOS 13 or later is required. Your data is not affected.",
   "url": "https://www.kantanpro.com/dl/kantanproex-dt-mac",
-  "version_win": "1.0.75",
+  "version_win": "1.0.76",
   "url_win": "https://www.kantanpro.com/dl/kantanproex-dt-windows",
-  "version_linux": "1.0.75",
+  "version_linux": "1.0.76",
   "url_linux": "https://www.kantanpro.com/dl/kantanproex-dt-linux"
 }
