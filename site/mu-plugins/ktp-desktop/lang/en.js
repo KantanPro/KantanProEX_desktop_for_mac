@@ -3697,6 +3697,7 @@ window.ktpDtI18nDict={
 "長形3号窓あき封筒向け（10mm余白込み）でPDFをダウンロード":"Download PDF for long No. 3 window envelopes (includes 10 mm margins)",
 "長形３号窓明封筒を利用するには印刷の余白を上下左右10mmにしてください（参考値）":"To use a long No. 3 window envelope, set print margins to 10 mm on all sides (reference value)",
 "閉じる":"Close",
+"詳しく見る":"Details",
 "閉じるテスト":"Close Test",
 "開く":"Open",
 "開く（アプリを前に出して、その画面に切り替えます）":"Open (brings the app to the front and switches to that screen)",
