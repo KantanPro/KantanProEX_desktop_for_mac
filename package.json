@@ -77,7 +77,7 @@
       "background": "build/background.png",
       "window": {
         "width": 660,
-        "height": 476
+        "height": 522
       },
       "iconSize": 96,
       "contents": [

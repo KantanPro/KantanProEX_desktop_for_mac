@@ -1,23 +1,23 @@
 <!doctype html>
 <html lang="ja"><head><meta charset="utf-8">
-<!-- dmg を開いたときの背景（660×400、日本語＋英語の併記）。Chrome で background.png / background@2x.png に書き出す（scripts/make-dmg-background.sh）。
+<!-- dmg を開いたときの背景（660×446、日本語＋英語の併記）。Chrome で background.png / background@2x.png に書き出す（scripts/make-dmg-background.sh）。
      アイコンの位置は package.json の build.dmg.contents（アプリ x=165・アプリケーション x=495、y=170）に合わせる。
-     窓の高さ（build.dmg.window.height）はタイトルバーと下の帯の分だけ背景より約 76 大きくする（476）（同じにすると下が隠れる） -->
+     窓の高さ（build.dmg.window.height）はタイトルバーと下の帯の分だけ背景より約 76 大きくする（522）（同じにすると下が隠れる） -->
 <style>
-  html,body{margin:0;padding:0;width:660px;height:400px;overflow:hidden;background:#fff;}
+  html,body{margin:0;padding:0;width:660px;height:446px;overflow:hidden;background:#fff;}
   svg{display:block}
   text{font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN",sans-serif;}
   /* 英語の行は日本語の直下に小さく・薄い色で置く */
   text.en{font-family:-apple-system,"Helvetica Neue","Hiragino Sans",sans-serif;font-size:12px;font-weight:400;fill:#4b5563;}
   text.en.s{font-size:11px;fill:#6b7280;}
 </style></head><body>
-<svg width="660" height="400" viewBox="0 0 660 400" xmlns="http://www.w3.org/2000/svg">
+<svg width="660" height="446" viewBox="0 0 660 446" xmlns="http://www.w3.org/2000/svg">
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0" stop-color="#fff7ed"/><stop offset="1" stop-color="#eff6ff"/>
     </linearGradient>
   </defs>
-  <rect width="660" height="400" fill="url(#bg)"/>
+  <rect width="660" height="446" fill="url(#bg)"/>
   <text x="330" y="44" text-anchor="middle" font-size="20" font-weight="700" fill="#1e3a8a">KantanProEX（DT）のインストール</text>
   <text class="en" x="330" y="64" text-anchor="middle" style="font-size:14px;fill:#3b5bb5">Install KantanProEX (DT)</text>
 
@@ -27,7 +27,7 @@
   <text x="330" y="128" text-anchor="middle" font-size="13" font-weight="700" fill="#c2410c">ドラッグ / Drag</text>
 
   <!-- 案内 -->
-  <rect x="28" y="262" width="604" height="118" rx="12" fill="#ffffff" stroke="#fdba74" stroke-width="2"/>
+  <rect x="28" y="262" width="604" height="164" rx="12" fill="#ffffff" stroke="#fdba74" stroke-width="2"/>
   <circle cx="54" cy="291" r="13" fill="#f97316"/><text x="54" y="296" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">1</text>
   <text x="76" y="296" font-size="15" font-weight="700" fill="#111827">左の KantanProEX を、右の「アプリケーション」へドラッグ</text>
   <text class="en" x="76" y="315">Drag KantanProEX on the left to the Applications folder on the right</text>
@@ -35,5 +35,7 @@
   <circle cx="54" cy="346" r="13" fill="#f97316"/><text x="54" y="351" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">2</text>
   <text x="76" y="351" font-size="15" font-weight="700" fill="#111827">「アプリケーション」の KantanProEX を開き、確認が出たら「開く」</text>
   <text class="en" x="76" y="370">Open KantanProEX from Applications, and click “Open” if asked</text>
+  <text x="76" y="396" font-size="12" fill="#374151">更新のとき：KantanProEX を終了してからドラッグ →「置き換える」。データは残ります。</text>
+  <text class="en s" x="76" y="413">Updating: quit KantanProEX first, then drag and click “Replace”. Your data is kept.</text>
 </svg>
 </body></html>
