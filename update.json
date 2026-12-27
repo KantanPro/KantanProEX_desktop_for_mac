@@ -1,8 +1,8 @@
 {
-  "version": "1.0.77",
-  "released": "2026-12-10",
-  "notes": "1.0.77 になりました。無料版・体験中の方に、キャンペーンなどのお知らせを画面の上部に出せるようにしました（× で閉じられます。有料版では出ません）。いま有料版ライセンスの年末セール中です（14,800円 → 9,800円、12月31日まで）。入力した内容には影響ありません。",
-  "notes_en": "KantanProEX 1.0.77 can now show short announcements, such as campaigns, at the top of the screen for free and trial users (close them with ×; they never appear in the paid version). Year-end sale: the paid license is 9,800 yen (regularly 14,800 yen) until December 31 (JST). Your data is not affected.",
+  "version": "1.0.78",
+  "released": "2026-12-27",
+  "notes": "1.0.78 になりました。Mac 版が Apple の公証を受け、初めて開くときの「このまま開く」の操作が要らなくなりました。更新後に一度だけ、フォルダへのアクセスの許可を聞かれることがあります。その場合は「許可」を押してください。入力した内容には影響ありません。いま有料版ライセンスの年末セール中です（14,800円 → 9,800円、12月31日まで）。",
+  "notes_en": "KantanProEX 1.0.78 for Mac is now notarized by Apple, so you no longer need the “Open Anyway” step when opening it for the first time. After updating, macOS may ask once for permission to access folders; if so, click “Allow”. Your data is not affected. Year-end sale: the paid license is 9,800 yen (regularly 14,800 yen) until December 31 (JST).",
   "url": "https://www.kantanpro.com/dl/kantanproex-dt-mac",
   "version_win": "1.0.77",
   "url_win": "https://www.kantanpro.com/dl/kantanproex-dt-windows",
