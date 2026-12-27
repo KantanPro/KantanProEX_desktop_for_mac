@@ -16,8 +16,9 @@
 
 ## 注意
 
-- Apple の署名・公証をしていないので、自動での入れ替えはできない（お知らせ → 本人が dmg から入れ直す）。
-  初めて開くときは右クリック →「開く」が要る。
+- Mac 版は Developer ID で署名し、Apple の公証を通す（`npm run build:mac` の中で自動。アプリと dmg の 2 回、計 10 分ほど。`scripts/after-pack.js`・`scripts/notarize.js`）。
+  証明書は `~/.kantanpro/dt-codesign/developer-id/`（2028-01-26 まで）、公証の認証情報はログインキーチェーンの `kantanpro-notary`。試すだけのビルドは `KTP_SKIP_NOTARIZE=1`。
+- 自動での入れ替えの仕組みは無い（お知らせ → 本人が dmg から入れ直す）。
 - データはアプリの外（`~/Library/Application Support/KantanProEX/`）にあるので、入れ直しても消えない。
   アプリ内の WordPress 一式は、版が変わると起動時に自動で入れ替わる。
 
