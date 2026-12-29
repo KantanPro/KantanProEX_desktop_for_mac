@@ -1,12 +1,12 @@
 {
-  "version": "1.0.80",
-  "released": "2026-12-29",
-  "notes": "1.0.80 になりました。設定の「バックアップ」画面のリストア（JSON・CSV）を直しました。これまでは、契約・部署などが元に戻らない、改行の入った CSV が正しく戻らない、失敗したときに今のデータが消えることがある、という不具合がありました。この画面のリストアは、1.0.80 に更新してからお使いください。メニュー「ファイル」の「バックアップを作成」「バックアップから復元」と、毎日の自動バックアップには、この不具合はありません。1.0.79 では、外税の請求書の消費税の端数処理を、税率ごとに1回にしました（前の版で作った外税の書類を開き直すと、消費税が数円変わることがあります。お渡しした控えの金額をご確認ください）。いま有料版ライセンスの年末セール中です（14,800円 → 9,800円、12月31日まで）。",
-  "notes_en": "KantanProEX 1.0.80 fixes Restore (JSON/CSV) on the Backup settings screen. Earlier versions did not restore contracts, departments and some other records, could misread CSV files containing line breaks, and could lose your current data if a restore failed. Please update before using that screen. Backups made from the File menu and the daily automatic backups are not affected. Since 1.0.79, tax on tax-exclusive invoices is rounded once per tax rate, so the tax on documents made in earlier versions may differ by a few yen; please check against the copy you sent. Year-end sale: the paid license is 9,800 yen (regularly 14,800 yen) until December 31 (JST).",
+  "version": "1.0.81",
+  "released": "2026-12-30",
+  "notes": "1.0.81 になりました。大切なお知らせです。これまでの版では、アプリを入れてから最初に更新したときなどに、請求項目の「税率なし」と 0% が、過去の受注書の分も含めて 10% に変わることがありました。1.0.81 からは変わりません。すでに変わった項目は自動では戻りません。非課税や 0% の項目を使っている方は、受注書の税率と、お渡しした請求書の控えの金額をご確認ください。10%・8% の項目には影響ありません。1.0.80 では、設定の「バックアップ」画面のリストア（JSON・CSV）を直しました。いま有料版ライセンスの年末セール中です（14,800円 → 9,800円、12月31日まで）。",
+  "notes_en": "KantanProEX 1.0.81 fixes an important bug. In earlier versions, an app update (typically the first one after installing) could change invoice items saved with no tax rate or 0% to 10%, including items on past orders. This no longer happens. Items that were already changed are not reverted automatically: if you use non-taxable or 0% items, please check the tax rates on your orders against the invoices you sent. Items at 10% or 8% are not affected. 1.0.80 fixed Restore (JSON/CSV) on the Backup settings screen. Year-end sale: the paid license is 9,800 yen (regularly 14,800 yen) until December 31 (JST).",
   "url": "https://www.kantanpro.com/dl/kantanproex-dt-mac",
-  "version_win": "1.0.80",
+  "version_win": "1.0.81",
   "url_win": "https://www.kantanpro.com/dl/kantanproex-dt-windows",
-  "version_linux": "1.0.80",
+  "version_linux": "1.0.81",
   "url_linux": "https://www.kantanpro.com/dl/kantanproex-dt-linux",
   "promo": {
     "id": "ye2026",
