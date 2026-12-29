@@ -1,12 +1,12 @@
 {
-  "version": "1.0.79",
+  "version": "1.0.80",
   "released": "2026-12-29",
-  "notes": "1.0.79 になりました。消費税の計算を直しました。外税の請求書は、税率ごとの合計に対して1回だけ端数処理をします（インボイスの決まり）。明細が多い外税の書類では、前の版で作った書類を開き直すと、消費税が数円変わることがあります。発行ずみの書類は、お渡しした控えの金額をご確認ください。入力した内容には影響ありません。いま有料版ライセンスの年末セール中です（14,800円 → 9,800円、12月31日まで）。",
-  "notes_en": "KantanProEX 1.0.79 fixes consumption tax rounding. On tax-exclusive invoices, tax is now rounded once per tax rate, as Japan’s qualified invoice rules require. If you reopen a tax-exclusive document made in an earlier version, its tax may differ by a few yen, so please check it against the copy you already sent. Your data is not affected. Year-end sale: the paid license is 9,800 yen (regularly 14,800 yen) until December 31 (JST).",
+  "notes": "1.0.80 になりました。設定の「バックアップ」画面のリストア（JSON・CSV）を直しました。これまでは、契約・部署などが元に戻らない、改行の入った CSV が正しく戻らない、失敗したときに今のデータが消えることがある、という不具合がありました。この画面のリストアは、1.0.80 に更新してからお使いください。メニュー「ファイル」の「バックアップを作成」「バックアップから復元」と、毎日の自動バックアップには、この不具合はありません。1.0.79 では、外税の請求書の消費税の端数処理を、税率ごとに1回にしました（前の版で作った外税の書類を開き直すと、消費税が数円変わることがあります。お渡しした控えの金額をご確認ください）。いま有料版ライセンスの年末セール中です（14,800円 → 9,800円、12月31日まで）。",
+  "notes_en": "KantanProEX 1.0.80 fixes Restore (JSON/CSV) on the Backup settings screen. Earlier versions did not restore contracts, departments and some other records, could misread CSV files containing line breaks, and could lose your current data if a restore failed. Please update before using that screen. Backups made from the File menu and the daily automatic backups are not affected. Since 1.0.79, tax on tax-exclusive invoices is rounded once per tax rate, so the tax on documents made in earlier versions may differ by a few yen; please check against the copy you sent. Year-end sale: the paid license is 9,800 yen (regularly 14,800 yen) until December 31 (JST).",
   "url": "https://www.kantanpro.com/dl/kantanproex-dt-mac",
-  "version_win": "1.0.79",
+  "version_win": "1.0.80",
   "url_win": "https://www.kantanpro.com/dl/kantanproex-dt-windows",
-  "version_linux": "1.0.79",
+  "version_linux": "1.0.80",
   "url_linux": "https://www.kantanpro.com/dl/kantanproex-dt-linux",
   "promo": {
     "id": "ye2026",
