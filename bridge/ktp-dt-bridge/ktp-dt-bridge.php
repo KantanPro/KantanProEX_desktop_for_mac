@@ -2,7 +2,7 @@
 /**
  * Plugin Name: KantanProEX（DT）サイト受付
  * Description: Contact Form 7 のお問い合わせ・WooCommerce の注文・商品の申し込みをこのサイトで預かり、パソコンの KantanProEX（DT）が取りに来たら渡します。KantanProEX（DT）の公開商品を、ショートコードと商品ごとのページでこのサイトに表示します。
- * Version: 1.6.0
+ * Version: 1.6.1
  * Requires at least: 6.0
  * Requires PHP: 7.4
  * Author: KantanPro
@@ -25,7 +25,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-const KTP_DT_BRIDGE_VERSION   = '1.6.0';
+const KTP_DT_BRIDGE_VERSION   = '1.6.1';
 const KTP_DT_BRIDGE_DB_OPT    = 'ktp_dt_bridge_db_version';
 const KTP_DT_BRIDGE_KEY_OPT   = 'ktp_dt_bridge_key';
 const KTP_DT_BRIDGE_SET_OPT   = 'ktp_dt_bridge_settings';
@@ -377,7 +377,42 @@ function ktp_dt_bridge_order_default_rate( $order ) {
 	return null;
 }
 
-/** 明細の税率。本体の calc_line_tax_rate と同じ（8% / 10% に寄せる。非課税は null） */
+/**
+ * 明細に適用された税率を、注文に記録された税率から読む。本体の get_line_recorded_tax_rate と同じ。
+ * 税額からの逆算では、少額の商品で 1% が 0.7% や 1.3% になる。記録が無いときは null（下の逆算を使う）
+ */
+function ktp_dt_bridge_recorded_rate( $order, $item ) {
+	$percent_by_id = array();
+	foreach ( $order->get_items( 'tax' ) as $tax_item ) {
+		if ( ! $tax_item instanceof WC_Order_Item_Tax ) {
+			continue;
+		}
+		$rate_id = (int) $tax_item->get_rate_id();
+		$percent = $tax_item->get_rate_percent();
+		if ( ( $percent === null || $percent === '' ) && $rate_id && class_exists( 'WC_Tax' ) ) {
+			$percent = WC_Tax::get_rate_percent( $rate_id );
+		}
+		$percent = trim( str_replace( array( '%', '％' ), '', (string) $percent ) );
+		if ( is_numeric( $percent ) && ! $tax_item->is_compound() ) {
+			$percent_by_id[ $rate_id ] = (float) $percent;
+		}
+	}
+	$taxes = $item->get_taxes();
+	$lines = ! empty( $taxes['subtotal'] ) ? $taxes['subtotal'] : ( $taxes['total'] ?? array() );
+	$rate  = 0.0;
+	foreach ( (array) $lines as $rate_id => $amount ) {
+		if ( $amount === '' || $amount === null ) {
+			continue;
+		}
+		if ( ! isset( $percent_by_id[ (int) $rate_id ] ) ) {
+			return null;
+		}
+		$rate += $percent_by_id[ (int) $rate_id ];
+	}
+	return ( $rate > 0 && $rate < 100 ) ? round( $rate, 3 ) : null;
+}
+
+/** 明細の税率。本体の calc_line_tax_rate と同じ（8% / 10% / 1% に寄せる。非課税は null） */
 function ktp_dt_bridge_line_rate( $subtotal, $subtax, $total, $tax, $fallback ) {
 	$snap = function ( $rate ) {
 		$r = round( $rate, 1 );
@@ -386,6 +421,9 @@ function ktp_dt_bridge_line_rate( $subtotal, $subtax, $total, $tax, $fallback ) 
 		}
 		if ( $r >= 9.5 && $r <= 10.5 ) {
 			return 10.0;
+		}
+		if ( $r >= 0.5 && $r <= 1.5 ) {
+			return 1.0; // 飲食料品（2027年4月から2年間）
 		}
 		return $r;
 	};
@@ -432,7 +470,7 @@ function ktp_dt_bridge_order_payload( $order ) {
 			'quantity' => (float) $item->get_quantity(),
 			'subtotal' => $subtotal,
 			'total'    => $total,
-			'tax_rate' => ktp_dt_bridge_line_rate( $subtotal, (float) $item->get_subtotal_tax(), $total, (float) $item->get_total_tax(), $fallback ),
+			'tax_rate' => ktp_dt_bridge_recorded_rate( $order, $item ) ?? ktp_dt_bridge_line_rate( $subtotal, (float) $item->get_subtotal_tax(), $total, (float) $item->get_total_tax(), $fallback ),
 		);
 	}
 	return array(
