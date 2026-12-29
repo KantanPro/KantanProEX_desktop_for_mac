@@ -1,12 +1,12 @@
 {
-  "version": "1.0.78",
-  "released": "2026-12-27",
-  "notes": "1.0.78 になりました。Mac 版が Apple の公証を受け、初めて開くときの「このまま開く」の操作が要らなくなりました。更新後に一度だけ、フォルダへのアクセスの許可を聞かれることがあります。その場合は「許可」を押してください。入力した内容には影響ありません。いま有料版ライセンスの年末セール中です（14,800円 → 9,800円、12月31日まで）。",
-  "notes_en": "KantanProEX 1.0.78 for Mac is now notarized by Apple, so you no longer need the “Open Anyway” step when opening it for the first time. After updating, macOS may ask once for permission to access folders; if so, click “Allow”. Your data is not affected. Year-end sale: the paid license is 9,800 yen (regularly 14,800 yen) until December 31 (JST).",
+  "version": "1.0.79",
+  "released": "2026-12-29",
+  "notes": "1.0.79 になりました。消費税の計算を直しました。外税の請求書は、税率ごとの合計に対して1回だけ端数処理をします（インボイスの決まり）。明細が多い外税の書類では、前の版で作った書類を開き直すと、消費税が数円変わることがあります。発行ずみの書類は、お渡しした控えの金額をご確認ください。入力した内容には影響ありません。いま有料版ライセンスの年末セール中です（14,800円 → 9,800円、12月31日まで）。",
+  "notes_en": "KantanProEX 1.0.79 fixes consumption tax rounding. On tax-exclusive invoices, tax is now rounded once per tax rate, as Japan’s qualified invoice rules require. If you reopen a tax-exclusive document made in an earlier version, its tax may differ by a few yen, so please check it against the copy you already sent. Your data is not affected. Year-end sale: the paid license is 9,800 yen (regularly 14,800 yen) until December 31 (JST).",
   "url": "https://www.kantanpro.com/dl/kantanproex-dt-mac",
-  "version_win": "1.0.77",
+  "version_win": "1.0.79",
   "url_win": "https://www.kantanpro.com/dl/kantanproex-dt-windows",
-  "version_linux": "1.0.77",
+  "version_linux": "1.0.79",
   "url_linux": "https://www.kantanpro.com/dl/kantanproex-dt-linux",
   "promo": {
     "id": "ye2026",
