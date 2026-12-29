@@ -67,8 +67,17 @@ fi
 
 mkdir -p "$OLD_DIR"
 # 退避した時刻で新しい順に並べられるよう、更新日時を今にする
-[ -n "$OLD_VER" ] && mv "$DEST" "$BACKUP" && touch "$BACKUP"
-ditto "$SRC" "$DEST"
+# （公証つきの版は macOS が更新日時の変更を拒むことがある。そこで止まるとアプリが無くなるので、失敗しても続ける）
+if [ -n "$OLD_VER" ]; then
+  mv "$DEST" "$BACKUP"
+  touch "$BACKUP" 2>/dev/null || true
+fi
+if ! ditto "$SRC" "$DEST"; then
+  rm -rf "$DEST"
+  [ -n "$OLD_VER" ] && mv "$BACKUP" "$DEST"
+  echo "✗ 入れ替えられなかったので、元の版に戻しました"
+  exit 1
+fi
 
 GOT=$(ver "$DEST")
 [ "$GOT" = "$NEW_VER" ] || { echo "✗ 入れ替え後の版が $GOT です（期待: $NEW_VER）"; exit 1; }
