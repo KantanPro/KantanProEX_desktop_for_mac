@@ -28,7 +28,7 @@ ver() { /usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' "$1/Conten
 
 [ -d "$SRC" ] || { echo "✗ $SRC がありません。先に npm run build:mac"; exit 1; }
 NEW_VER=$(ver "$SRC")
-echo "ビルド: $NEW_VER（$(stat -f '%Sm' -t '%m/%d %H:%M' "$SRC/Contents/Resources/app.asar")）"
+echo "ビルド: ${NEW_VER}（$(stat -f '%Sm' -t '%m/%d %H:%M' "$SRC/Contents/Resources/app.asar")）"
 
 if [ -d "$DEST" ]; then
   OLD_VER=$(ver "$DEST")
@@ -80,7 +80,7 @@ if ! ditto "$SRC" "$DEST"; then
 fi
 
 GOT=$(ver "$DEST")
-[ "$GOT" = "$NEW_VER" ] || { echo "✗ 入れ替え後の版が $GOT です（期待: $NEW_VER）"; exit 1; }
+[ "$GOT" = "$NEW_VER" ] || { echo "✗ 入れ替え後の版が $GOT です（期待: ${NEW_VER}）"; exit 1; }
 echo "✓ $DEST を $NEW_VER に入れ替えました"
 
 # 旧版は新しい順に KEEP_OLD 本だけ残す
