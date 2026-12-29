@@ -1561,6 +1561,7 @@ window.ktpDtI18nDict={
 "リストア":"Restore",
 "リストアが完了しました。":"Restore completed.",
 "リストアに失敗しました。ファイル形式をご確認ください。":"Restore failed. Please check the file format.",
+"リストアに失敗しました。現在のデータは変更していません。ファイルと形式をご確認ください。":"Restore failed. Your current data was not changed. Please check the file and its format.",
 "リストアを実行すると、現在のデータは全て削除されます。":"Running restore will delete all current data.",
 "リストア実行":"Run Restore",
 "リファレンス":"Reference",
