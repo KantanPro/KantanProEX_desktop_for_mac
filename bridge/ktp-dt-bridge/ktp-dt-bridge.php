@@ -2,7 +2,7 @@
 /**
  * Plugin Name: KantanProEX（DT）サイト受付
  * Description: Contact Form 7 のお問い合わせ・WooCommerce の注文・商品の申し込みをこのサイトで預かり、パソコンの KantanProEX（DT）が取りに来たら渡します。KantanProEX（DT）の公開商品を、ショートコードと商品ごとのページでこのサイトに表示します。
- * Version: 1.6.1
+ * Version: 1.6.2
  * Requires at least: 6.0
  * Requires PHP: 7.4
  * Author: KantanPro
@@ -25,7 +25,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-const KTP_DT_BRIDGE_VERSION   = '1.6.1';
+const KTP_DT_BRIDGE_VERSION   = '1.6.2';
 const KTP_DT_BRIDGE_DB_OPT    = 'ktp_dt_bridge_db_version';
 const KTP_DT_BRIDGE_KEY_OPT   = 'ktp_dt_bridge_key';
 const KTP_DT_BRIDGE_SET_OPT   = 'ktp_dt_bridge_settings';
@@ -449,30 +449,54 @@ function ktp_dt_bridge_line_rate( $subtotal, $subtax, $total, $tax, $fallback ) 
 	return null;
 }
 
+/**
+ * 注文の明細（商品・手数料・送料）。本体の KTPWP_WooCommerce_Integration::order_lines() と同じ。
+ * 金額は税抜で、税額を別に添える。受注に入れるときに、本体が顧客の税区分（内税・外税）に合わせる
+ */
+function ktp_dt_bridge_order_lines( $order ) {
+	$fallback = ktp_dt_bridge_order_default_rate( $order );
+	// 消費税を計算している注文か。計算していない店では、金額は支払額（税込）で税額は 0 になる
+	$taxed = count( $order->get_items( 'tax' ) ) > 0 || ( function_exists( 'wc_tax_enabled' ) && wc_tax_enabled() );
+	$lines = array();
+	foreach ( $order->get_items( array( 'line_item', 'fee', 'shipping' ) ) as $item ) {
+		$is_product   = $item instanceof WC_Order_Item_Product;
+		$total        = (float) $item->get_total();
+		$total_tax    = (float) $item->get_total_tax();
+		$subtotal     = $is_product ? (float) $item->get_subtotal() : $total;
+		$subtotal_tax = $is_product ? (float) $item->get_subtotal_tax() : $total_tax;
+		if ( ! $is_product && 0.0 === $total && 0.0 === $total_tax ) {
+			continue; // 送料無料など
+		}
+		$rate = ktp_dt_bridge_recorded_rate( $order, $item );
+		if ( null === $rate && ( 0.0 !== $subtotal_tax || 0.0 !== $total_tax || ( ! $taxed && 'none' !== $item->get_tax_status() ) ) ) {
+			$rate = ktp_dt_bridge_line_rate( abs( $subtotal ), abs( $subtotal_tax ), abs( $total ), abs( $total_tax ), $fallback );
+		}
+		$lines[] = array(
+			'name'         => $item->get_name(),
+			'quantity'     => $is_product ? (float) $item->get_quantity() : 1.0,
+			'unit'         => $is_product ? 'piece' : 'set',
+			'subtotal'     => $subtotal,
+			'subtotal_tax' => $subtotal_tax,
+			'total'        => $total,
+			'total_tax'    => $total_tax,
+			'taxed'        => $taxed,
+			'tax_rate'     => $rate,
+		);
+	}
+	return $lines;
+}
+
 /** 注文を、本体の KTPWP_WooCommerce_Integration::order_payload() と同じ形にする */
 function ktp_dt_bridge_order_payload( $order ) {
-	$created  = $order->get_date_created();
-	$fallback = ktp_dt_bridge_order_default_rate( $order );
-	$items    = array();
-	$all_dl   = true;
+	$created = $order->get_date_created();
+	$all_dl  = count( $order->get_items() ) > 0;
 	foreach ( $order->get_items() as $item ) {
-		if ( ! $item instanceof WC_Order_Item_Product ) {
-			continue;
-		}
-		$product = $item->get_product();
+		$product = $item instanceof WC_Order_Item_Product ? $item->get_product() : null;
 		if ( ! $product || ! $product->is_downloadable() ) {
 			$all_dl = false;
 		}
-		$subtotal = (float) $item->get_subtotal();
-		$total    = (float) $item->get_total();
-		$items[]  = array(
-			'name'     => $item->get_name(),
-			'quantity' => (float) $item->get_quantity(),
-			'subtotal' => $subtotal,
-			'total'    => $total,
-			'tax_rate' => ktp_dt_bridge_recorded_rate( $order, $item ) ?? ktp_dt_bridge_line_rate( $subtotal, (float) $item->get_subtotal_tax(), $total, (float) $item->get_total_tax(), $fallback ),
-		);
 	}
+	$items = ktp_dt_bridge_order_lines( $order );
 	return array(
 		'id'      => (int) $order->get_id(),
 		'number'  => (string) $order->get_order_number(),
@@ -492,7 +516,7 @@ function ktp_dt_bridge_order_payload( $order ) {
 		'items'   => $items,
 		// 1.3.0〜: 支払い済みで商品がすべてダウンロード商品なら、DT は入金済で取り込み進捗を固定する
 		'is_paid'          => $order->is_paid(),
-		'all_downloadable' => $all_dl && ! empty( $items ),
+		'all_downloadable' => $all_dl,
 	);
 }
 
@@ -519,6 +543,10 @@ function ktp_dt_bridge_queue_wc_order( $order_or_id ) {
 	$queued      = (bool) $order->get_meta( '_ktp_dt_bridge_queued' );
 	$paid_queued = (bool) $order->get_meta( '_ktp_dt_bridge_paid_queued' );
 	if ( isset( $done[ $id ] ) || ( $queued && $paid_queued ) ) {
+		return;
+	}
+	// 作成途中（下書き）・取り消された注文は預けない（確定したときの状態変更でもう一度呼ばれる）
+	if ( in_array( $order->get_status(), array( 'auto-draft', 'draft', 'checkout-draft', 'trash', 'cancelled', 'failed', 'refunded' ), true ) ) {
 		return;
 	}
 	$payload = ktp_dt_bridge_order_payload( $order );
