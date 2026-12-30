@@ -1,12 +1,12 @@
 {
-  "version": "1.0.83",
+  "version": "1.0.84",
   "released": "2026-12-30",
-  "notes": "1.0.83 になりました。金額に関わる大切な修正です。(1) 値引き後の金額で入っていた受注書を開くと、金額が「単価×数量」に書き換わることがありました。開いただけでは変わらないようにしました。(2) 一括請求に、請求しない「定期参考」の行が入ることがありました。(3) 受注書を消したあと、新しい受注書を作れないことがありました。(4) サイトの注文の取り込みに、送料・手数料・値引きも入るようにしました（サイト側の受付プラグインも、アプリからもう一度ダウンロードして 1.6.2 に入れ替えてください）。すでに保存された金額は自動では変わりません。一括請求や値引きをお使いの方は、お渡しした請求書の控えと金額をご確認ください。また、以前の更新で税率が 10% に変わった請求項目を確かめて戻せる「税率の確認」画面も追加しました。見つかったときだけ、上部にお知らせが出ます。いま有料版ライセンスの年末セール中です（14,800円 → 9,800円、12月31日まで）。",
-  "notes_en": "KantanProEX 1.0.83 fixes several issues that affect amounts. (1) Opening an order whose items were saved at a discounted amount could reset them to unit price x quantity. Opening an order no longer changes amounts. (2) Bulk invoices could include recurring \"reference only\" rows that should not be billed. (3) After deleting an order, creating a new one could fail. (4) Orders imported from your website now include shipping, fees and discounts (please also download the website plugin again from the app and update it to 1.6.2). Amounts already saved are not changed automatically: if you use bulk invoices or discounts, please check them against the invoices you sent. There is also a new Tax rate check screen for invoice items that an earlier update changed to 10%; a notice appears at the top only when such items are found. Year-end sale: the paid license is 9,800 yen (regularly 14,800 yen) until December 31 (JST).",
+  "notes": "1.0.84 になりました。売上・利益・発注書の金額の修正です。(1) 発注書の印刷で、税込（内税）の協力会社の金額に、消費税がもう一度足されていました。お渡しした発注書の金額をご確認ください。(2) 売上レポート・グラフ・売上台帳・仕入・資金繰り・CSV で、税抜と税込の金額が混ざって合計されていました。請求書と同じ税込にそろえました。(3) 利益は、売上と原価を同じ基準で計算するようにしました。自社の登録番号を設定しているときは税抜、していないときは税込で計算します（登録番号の無い協力会社への支払いは、どちらも税込）。過去の受注書の利益の表示も変わることがありますが、請求額は変わりません。(4) 原価を直すと、合計と利益がすぐに正しく変わるようにしました。(5) 英語の Mac・Windows で、2 回目の起動から画面が日本語に戻る不具合を直しました。保存ずみの明細の金額は変わりません。いま有料版ライセンスの年末セール中です（14,800円 → 9,800円、12月31日まで）。",
+  "notes_en": "KantanProEX 1.0.84 corrects sales, profit and purchase order amounts. (1) Printed purchase orders added tax again to suppliers whose prices already include tax. Please check the purchase orders you have sent. (2) The sales report, charts, ledger, purchases, cash flow and CSV mixed amounts with and without tax. They now all include tax, the same as your invoices. (3) Profit now compares sales and costs on the same basis: before tax if your registration number is set, including tax if it is not (payments to suppliers without a number always include tax). The profit shown on past orders may change, but invoiced amounts do not. (4) Totals and profit now update correctly right after you edit a cost. (5) On an English Mac or PC, the app no longer switches back to Japanese the second time you open it. Item amounts already saved are not changed. Year-end sale: the paid license is 9,800 yen (regularly 14,800 yen) until December 31 (JST).",
   "url": "https://www.kantanpro.com/dl/kantanproex-dt-mac",
-  "version_win": "1.0.83",
+  "version_win": "1.0.84",
   "url_win": "https://www.kantanpro.com/dl/kantanproex-dt-windows",
-  "version_linux": "1.0.83",
+  "version_linux": "1.0.84",
   "url_linux": "https://www.kantanpro.com/dl/kantanproex-dt-linux",
   "promo": {
     "id": "ye2026",
