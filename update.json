@@ -9,9 +9,9 @@
   "version_linux": "1.0.84",
   "url_linux": "https://www.kantanpro.com/dl/kantanproex-dt-linux",
   "promo": {
-    "id": "ye2026",
-    "text": "年末セール中：有料版ライセンスが 14,800円 → 9,800円（買い切り・何台でも。12月31日まで）",
-    "text_en": "Year-end sale: the paid license is 9,800 yen (regularly 14,800 yen), one-time purchase for any number of computers, until December 31 (JST).",
+    "id": "ye2026-last",
+    "text": "【本日まで】年末セール：有料版ライセンスが 14,800円 → 9,800円（買い切り・何台でも。12月31日 23:59 まで）",
+    "text_en": "Last day of the year-end sale: the paid license is 9,800 yen (regularly 14,800 yen), one-time purchase for any number of computers, until 23:59 today (JST).",
     "url": "https://www.kantanpro.com/product/kantanproex-desktop/",
     "until": "2026-12-31T23:59:59+09:00"
   }
