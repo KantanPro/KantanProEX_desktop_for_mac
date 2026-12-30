@@ -1,12 +1,12 @@
 {
-  "version": "1.0.81",
+  "version": "1.0.83",
   "released": "2026-12-30",
-  "notes": "1.0.81 になりました。大切なお知らせです。これまでの版では、アプリを入れてから最初に更新したときなどに、請求項目の「税率なし」と 0% が、過去の受注書の分も含めて 10% に変わることがありました。1.0.81 からは変わりません。すでに変わった項目は自動では戻りません。非課税や 0% の項目を使っている方は、受注書の税率と、お渡しした請求書の控えの金額をご確認ください。10%・8% の項目には影響ありません。1.0.80 では、設定の「バックアップ」画面のリストア（JSON・CSV）を直しました。いま有料版ライセンスの年末セール中です（14,800円 → 9,800円、12月31日まで）。",
-  "notes_en": "KantanProEX 1.0.81 fixes an important bug. In earlier versions, an app update (typically the first one after installing) could change invoice items saved with no tax rate or 0% to 10%, including items on past orders. This no longer happens. Items that were already changed are not reverted automatically: if you use non-taxable or 0% items, please check the tax rates on your orders against the invoices you sent. Items at 10% or 8% are not affected. 1.0.80 fixed Restore (JSON/CSV) on the Backup settings screen. Year-end sale: the paid license is 9,800 yen (regularly 14,800 yen) until December 31 (JST).",
+  "notes": "1.0.83 になりました。金額に関わる大切な修正です。(1) 値引き後の金額で入っていた受注書を開くと、金額が「単価×数量」に書き換わることがありました。開いただけでは変わらないようにしました。(2) 一括請求に、請求しない「定期参考」の行が入ることがありました。(3) 受注書を消したあと、新しい受注書を作れないことがありました。(4) サイトの注文の取り込みに、送料・手数料・値引きも入るようにしました（サイト側の受付プラグインも、アプリからもう一度ダウンロードして 1.6.2 に入れ替えてください）。すでに保存された金額は自動では変わりません。一括請求や値引きをお使いの方は、お渡しした請求書の控えと金額をご確認ください。また、以前の更新で税率が 10% に変わった請求項目を確かめて戻せる「税率の確認」画面も追加しました。見つかったときだけ、上部にお知らせが出ます。いま有料版ライセンスの年末セール中です（14,800円 → 9,800円、12月31日まで）。",
+  "notes_en": "KantanProEX 1.0.83 fixes several issues that affect amounts. (1) Opening an order whose items were saved at a discounted amount could reset them to unit price x quantity. Opening an order no longer changes amounts. (2) Bulk invoices could include recurring \"reference only\" rows that should not be billed. (3) After deleting an order, creating a new one could fail. (4) Orders imported from your website now include shipping, fees and discounts (please also download the website plugin again from the app and update it to 1.6.2). Amounts already saved are not changed automatically: if you use bulk invoices or discounts, please check them against the invoices you sent. There is also a new Tax rate check screen for invoice items that an earlier update changed to 10%; a notice appears at the top only when such items are found. Year-end sale: the paid license is 9,800 yen (regularly 14,800 yen) until December 31 (JST).",
   "url": "https://www.kantanpro.com/dl/kantanproex-dt-mac",
-  "version_win": "1.0.81",
+  "version_win": "1.0.83",
   "url_win": "https://www.kantanpro.com/dl/kantanproex-dt-windows",
-  "version_linux": "1.0.81",
+  "version_linux": "1.0.83",
   "url_linux": "https://www.kantanpro.com/dl/kantanproex-dt-linux",
   "promo": {
     "id": "ye2026",
