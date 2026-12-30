@@ -228,7 +228,7 @@ function ktp_dt_stripe_recurring_amounts( $row ) {
 		require_once KTPWP_PLUGIN_DIR . 'includes/class-ktpwp-order-contract-draft-resolver.php';
 	}
 	$resolver    = class_exists( 'KTPWP_Order_Contract_Draft_Resolver' ) ? KTPWP_Order_Contract_Draft_Resolver::get_instance() : null;
-	$items       = $resolver ? $resolver->default_recurring_items_for_service( (int) $row->id ) : array();
+	$items       = $resolver ? $resolver->default_recurring_items_for_service( (int) $row->id, null, false ) : array();
 	$recurring   = 0;
 	$provisional = false;
 	if ( $items ) {
@@ -246,7 +246,7 @@ function ktp_dt_stripe_recurring_amounts( $row ) {
 	}
 	$initial = 0;
 	if ( $resolver ) {
-		foreach ( $resolver->default_initial_fees_for_service( (int) $row->id ) as $fee ) {
+		foreach ( $resolver->default_initial_fees_for_service( (int) $row->id, null, false ) as $fee ) {
 			if ( trim( (string) ( $fee['fee_name'] ?? '' ) ) !== '' ) {
 				$initial += ktp_dt_stripe_to_minor( $fee['amount'] ?? 0 );
 			}

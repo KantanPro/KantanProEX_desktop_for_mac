@@ -42,13 +42,11 @@ add_action(
 		}
 		global $wpdb;
 		$o = $wpdb->prefix . 'ktp_order';
-		$i = $wpdb->prefix . 'ktp_order_invoice_items';
 		$c = $wpdb->prefix . 'ktp_client';
 		$rows = $wpdb->get_results(
 			$wpdb->prepare(
-				"SELECT o.id, o.created_at, o.project_name, o.progress, o.memo, o.promised_delivery_date, o.total_amount,
-					COALESCE(c.company_name, o.customer_name) AS client_name,
-					(SELECT SUM(amount) FROM `{$i}` it WHERE it.order_id = o.id AND it.is_provisional = 0) AS items_total
+				"SELECT o.id, o.created_at, o.project_name, o.progress, o.memo, o.promised_delivery_date, o.total_amount, o.client_id, o.customer_name, o.user_name,
+					COALESCE(c.company_name, o.customer_name) AS client_name
 				FROM `{$o}` o LEFT JOIN `{$c}` c ON c.id = o.client_id
 				WHERE o.created_at >= %s AND o.created_at <= %s ORDER BY o.id",
 				$from . ' 00:00:00',
@@ -62,8 +60,9 @@ add_action(
 		$out = fopen( 'php://output', 'w' );
 		fwrite( $out, "\xEF\xBB\xBF" );
 		fputcsv( $out, array( '受注ID', '作成日時', '顧客', '案件名', '進捗', '金額', '約束納期', 'メモ' ) );
+		$amounts = ktp_dt_order_amounts( (array) $rows );
 		foreach ( (array) $rows as $r ) {
-			$amount = null !== $r->items_total ? (float) $r->items_total : (float) $r->total_amount;
+			$amount = $amounts[ (int) $r->id ];
 			$due    = ( $r->promised_delivery_date && '0000-00-00' !== $r->promised_delivery_date ) ? $r->promised_delivery_date : '';
 			fputcsv(
 				$out,

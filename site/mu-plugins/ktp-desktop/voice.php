@@ -178,7 +178,7 @@ function ktp_dt_voice_progress_rows( $progress ) {
 	$exclude = class_exists( 'KTPWP_Inquiry_Block' ) ? KTPWP_Inquiry_Block::sql_exclude_blocked_client_orders( "{$o}.client_id" ) : '';
 	$rows    = $wpdb->get_results(
 		$wpdb->prepare(
-			"SELECT id, customer_name, client_company, project_name, total_amount, (SELECT SUM(ii.amount) FROM `{$wpdb->prefix}ktp_order_invoice_items` ii WHERE ii.order_id = {$o}.id) AS items_total
+			"SELECT id, client_id, customer_name, user_name, client_company, project_name, total_amount
 			FROM `{$o}` WHERE progress = %d{$exclude} ORDER BY id DESC", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 			(int) $progress
 		)
@@ -188,11 +188,7 @@ function ktp_dt_voice_progress_rows( $progress ) {
 
 /** 案件の金額の合計。請求項目の合計、請求項目がなければ受注の合計金額（未請求・入金待ちで共通） */
 function ktp_dt_voice_rows_total( array $rows ) {
-	$total = 0.0;
-	foreach ( $rows as $r ) {
-		$total += ( null !== $r->items_total && (float) $r->items_total > 0 ) ? (float) $r->items_total : (float) $r->total_amount;
-	}
-	return $total;
+	return array_sum( ktp_dt_order_amounts( $rows ) );
 }
 
 /** 進捗ごとの件数: 「受付中は3件です。A社 案件、…。ほか2件です。」 */
@@ -229,9 +225,8 @@ function ktp_dt_voice_awaiting_payment() {
 function ktp_dt_voice_unbilled() {
 	global $wpdb;
 	$o    = $wpdb->prefix . 'ktp_order';
-	$i    = $wpdb->prefix . 'ktp_order_invoice_items';
 	$rows = $wpdb->get_results(
-		"SELECT o.id, o.total_amount, (SELECT SUM(ii.amount) FROM `{$i}` ii WHERE ii.order_id = o.id) AS items_total
+		"SELECT o.id, o.client_id, o.customer_name, o.user_name, o.total_amount
 		FROM `{$o}` o WHERE o.progress = 4" // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 	);
 	$rows  = is_array( $rows ) ? $rows : array();
@@ -239,24 +234,19 @@ function ktp_dt_voice_unbilled() {
 	if ( 0 === $count ) {
 		return '未請求の案件はありません。';
 	}
-	$total = 0.0;
-	foreach ( $rows as $r ) {
-		$total += ( null !== $r->items_total && (float) $r->items_total > 0 ) ? (float) $r->items_total : (float) $r->total_amount;
-	}
+	$total = ktp_dt_voice_rows_total( $rows );
 	return '未請求は' . $count . '件、合わせて' . ktp_dt_voice_yen( $total ) . 'です。';
 }
 
 /**
  * 売上: レポートの「総売上」「案件数」と同じ条件。
  * EX 本体 class-ktpwp-tab-report.php の render_sales_summary と同じく、請求済以降（progress >= 5、ボツ 7 は除く）で
- * 完了日（completion_date）が期間内の案件。金額は請求項目（ktp_order_invoice_items.amount）の合計、件数は案件数。
- * 期間の切り方は reports-extra.php の ktp_dt_period_range（WP のタイムゾーン）。本体は MySQL の CURDATE() を使うため、
- * 日付の境目だけは WP の「今日」で揃えている。
+ * 完了日（completion_date）が期間内の案件。金額は請求額（税込）の合計、件数は案件数。
+ * 期間の切り方は reports-extra.php の ktp_dt_period_range（WP のタイムゾーン）。本体と同じ。
  */
 function ktp_dt_voice_sales( $period ) {
 	global $wpdb;
 	$o     = $wpdb->prefix . 'ktp_order';
-	$i     = $wpdb->prefix . 'ktp_order_invoice_items';
 	$names = array(
 		'today'      => '今日',
 		'this_month' => '今月',
@@ -272,13 +262,10 @@ function ktp_dt_voice_sales( $period ) {
 	}
 	$label = isset( $names[ $period ] ) ? $names[ $period ] : '今月';
 	$base  = "o.progress >= 5 AND o.progress != 7 AND o.completion_date IS NOT NULL AND DATE(o.completion_date) >= %s AND DATE(o.completion_date) <= %s";
-	$total = $wpdb->get_var(
-		$wpdb->prepare(
-			"SELECT SUM(ii.amount) FROM `{$o}` o LEFT JOIN `{$i}` ii ON o.id = ii.order_id WHERE ii.amount IS NOT NULL AND {$base}", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-			$range[0],
-			$range[1]
-		)
-	);
+	$total = 0.0;
+	foreach ( KTPWP_Money_Totals::sales_orders( $wpdb->prepare( ' AND DATE(o.completion_date) >= %s AND DATE(o.completion_date) <= %s', $range[0], $range[1] ) ) as $order ) {
+		$total += $order->total ? $order->total['incl'] : 0; // 請求額（税込）
+	}
 	$count = (int) $wpdb->get_var(
 		$wpdb->prepare(
 			"SELECT COUNT(*) FROM `{$o}` o WHERE {$base}", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared

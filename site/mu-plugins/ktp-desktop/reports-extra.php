@@ -39,7 +39,28 @@ function ktp_dt_purchase_items( $supplier_id = 0 ) {
 	$sql = "SELECT ci.*, o.project_name AS order_title, p.paid, p.paid_at, p.due_date_override, p.closing_reference_date
 		FROM `{$ci}` ci JOIN `{$o}` o ON o.id = ci.order_id LEFT JOIN `{$pm}` p ON p.cost_item_id = ci.id
 		WHERE {$where} ORDER BY ci.id";
-	return $wpdb->get_results( $args ? $wpdb->prepare( $sql, $args ) : $sql ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
+	$items = (array) $wpdb->get_results( $args ? $wpdb->prepare( $sql, $args ) : $sql ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
+	// 支払う金額（税込）にそろえる。外税の協力会社の明細は、税抜で保存されている
+	foreach ( KTPWP_Money_Totals::cost_lines( $items ) as $key => $line ) {
+		$items[ $key ]->amount = $line['incl'];
+	}
+	return $items;
+}
+
+/**
+ * 受注ごとの請求額（税込。請求書と同じ計算で、定期参考の行は含まない）。請求項目が無ければ受注の合計金額。
+ *
+ * @param array $orders 受注（id・client_id・customer_name・user_name・total_amount を持つオブジェクト）。
+ * @return array<int, float>
+ */
+function ktp_dt_order_amounts( array $orders ) {
+	$totals = KTPWP_Money_Totals::orders( $orders );
+	$out    = array();
+	foreach ( $orders as $order ) {
+		$id         = (int) $order->id;
+		$out[ $id ] = isset( $totals[ $id ] ) ? $totals[ $id ]['incl'] : (float) $order->total_amount;
+	}
+	return $out;
 }
 
 function ktp_dt_suppliers_by_id() {
@@ -165,7 +186,7 @@ function ktp_dt_render_purchase_report() {
 	}
 	$h .= '</select></label><label><input type="checkbox" name="unpaid" value="1"' . checked( $unpaid_only, true, false ) . '> 未払いのみ</label>';
 	$h .= '<button type="submit">表示</button></form>';
-	$h .= '<p class="muted" style="font-size:12px;">発注済・仕入完了の原価明細が対象です。締め期間と支払予定日は、協力会社マスタの締日・支払条件（と仕入ステータスの日付）から計算します。</p>';
+	$h .= '<p class="muted" style="font-size:12px;">発注済・仕入完了の原価明細が対象です。締め期間と支払予定日は、協力会社マスタの締日・支払条件（と仕入ステータスの日付）から計算します。金額は税込です。</p>';
 
 	$targets = $sel > 0 ? array( $sel => ( $by_supplier[ $sel ] ?? array() ) ) : $by_supplier;
 	$grand   = array( 'total' => 0.0, 'paid' => 0.0, 'unpaid' => 0.0, 'rows' => 0 );
@@ -211,22 +232,21 @@ function ktp_dt_cashflow_rows( $kind ) {
 	$rows  = array();
 	if ( 'all' === $kind || 'inflow' === $kind ) {
 		$o = $wpdb->prefix . 'ktp_order';
-		$i = $wpdb->prefix . 'ktp_order_invoice_items';
 		$c = $wpdb->prefix . 'ktp_client';
 		$orders = $wpdb->get_results(
-			"SELECT o.id, o.project_name, o.progress, o.completion_date, o.payment_timing, o.total_amount, o.client_id,
-				(SELECT SUM(amount) FROM `{$i}` it WHERE it.order_id = o.id AND it.is_provisional = 0) AS items_total
+			"SELECT o.id, o.project_name, o.progress, o.completion_date, o.payment_timing, o.total_amount, o.client_id, o.customer_name, o.user_name
 			FROM `{$o}` o WHERE o.progress IN (5,6) ORDER BY o.id"
 		); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		$clients = array();
 		foreach ( (array) $wpdb->get_results( "SELECT * FROM `{$c}`" ) as $cl ) { // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 			$clients[ (int) $cl->id ] = $cl;
 		}
+		$amounts = ktp_dt_order_amounts( (array) $orders );
 		foreach ( (array) $orders as $od ) {
 			$cl     = $clients[ (int) $od->client_id ] ?? null;
 			$due    = ktp_dt_ps_client_payment_due( $od, $cl );
 			$paid   = 6 === (int) $od->progress;
-			$amount = null !== $od->items_total && (float) $od->items_total > 0 ? (float) $od->items_total : (float) $od->total_amount;
+			$amount = $amounts[ (int) $od->id ];
 			if ( $amount <= 0 ) {
 				continue;
 			}
@@ -318,7 +338,7 @@ function ktp_dt_render_cashflow() {
 		$h .= '<option value="' . esc_attr( $k ) . '"' . selected( $filter, $k, false ) . '>' . esc_html( $l ) . '</option>';
 	}
 	$h .= '</select></label><button type="submit">表示</button></form>';
-	$h .= '<p class="muted" style="font-size:12px;">入金予定は請求済・入金済の受注（完了日と顧客の締日・支払条件から計算）、支払予定は発注済・仕入完了の原価明細から出しています。</p>';
+	$h .= '<p class="muted" style="font-size:12px;">入金予定は請求済・入金済の受注（完了日と顧客の締日・支払条件から計算）、支払予定は発注済・仕入完了の原価明細から出しています。金額は税込です。</p>';
 	$h .= '<div class="cards"><div class="card">入金待ち<b>' . esc_html( ktp_dt_yen( $sum['in_p'] ) ) . '</b></div><div class="card">入金遅れ<b class="over">' . esc_html( ktp_dt_yen( $sum['in_o'] ) ) . '</b></div><div class="card">支払予定<b>' . esc_html( ktp_dt_yen( $sum['out_p'] ) ) . '</b></div><div class="card">支払遅れ<b class="over">' . esc_html( ktp_dt_yen( $sum['out_o'] ) ) . '</b></div></div>';
 	if ( ! $rows ) {
 		return $h . '<p class="muted">該当する予定がありません。</p></div>';
