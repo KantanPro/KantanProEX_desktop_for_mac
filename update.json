@@ -1,12 +1,12 @@
 {
-  "version": "1.0.86",
+  "version": "1.0.87",
   "released": "2026-12-31",
-  "notes": "1.0.86 になりました。顧客の削除と、データが少ないときの表示の修正です。(1) 顧客を削除しても、その顧客の定期契約が「有効」のまま残り、定期請求の対象になっていました。「通常削除」では契約を解約にし、「完全削除」では契約も削除します。以前の削除で残った契約は、定期請求の一覧に出なくなります。(2) Stripe の定期支払いがある顧客は、請求だけが続くのを防ぐため、先に契約を「解約」にするまで削除できません。(3) サービスや協力会社を 1 件も登録していないときに、「ID: null」の行や、違う案内が出ていたのを直しました。(4) サービスの一覧を読み込めなかったとき、実在しないサービスが選択肢に出ていたのを直しました。",
-  "notes_en": "KantanProEX 1.0.86 fixes customer deletion and what you see when little data has been added. (1) When you deleted a customer, their recurring contracts stayed active and were still billed. A normal deletion now cancels the contracts, and a complete deletion removes them. Contracts left over from earlier deletions no longer appear in the recurring billing list. (2) A customer with a Stripe subscription cannot be deleted until you cancel the contract, so that charges do not continue unnoticed. (3) With no services or suppliers registered, the app showed \"ID: null\" rows or the wrong message. (4) If the service list could not be loaded, a service that does not exist appeared in the picker.",
+  "notes": "1.0.87 になりました。協力会社への発注・見積依頼メールの修正と、BCC の追加です。(1) 税区分が初期値のまま登録された協力会社へのメールで、合計に消費税がもう一度足されていました。明細と発注書の印刷の金額は正しく出ていました。すでに送ったメールの合計金額をご確認ください。(2) 発注・見積依頼メールに BCC の欄を付けました。メール送信履歴にも残ります。(3) 顧客へのメールと発注・見積依頼メールの BCC に、はじめから自社メールアドレスが入ります。送る前に消せます。入れたくないときは、設定の「メール・SMTP設定」の「自社への控え（BCC）」で変えられます。",
+  "notes_en": "KantanProEX 1.0.87 fixes order emails to suppliers and adds BCC. (1) In order and quote request emails, tax was added a second time to the total for suppliers whose tax setting had never been changed from the default. The line items and the printed purchase order were correct. Please check the totals in emails you have already sent. (2) Order and quote request emails now have a BCC field, and the email history records it. (3) Your company email address is now filled in as BCC for emails to customers and suppliers. You can remove it before sending, or turn it off under \"Copy to your company (BCC)\" in the email settings.",
   "url": "https://www.kantanpro.com/dl/kantanproex-dt-mac",
-  "version_win": "1.0.86",
+  "version_win": "1.0.87",
   "url_win": "https://www.kantanpro.com/dl/kantanproex-dt-windows",
-  "version_linux": "1.0.86",
+  "version_linux": "1.0.87",
   "url_linux": "https://www.kantanpro.com/dl/kantanproex-dt-linux",
   "promo": {
     "id": "ye2026-last",
