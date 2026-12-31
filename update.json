@@ -1,12 +1,12 @@
 {
-  "version": "1.0.87",
-  "released": "2026-12-31",
-  "notes": "1.0.87 になりました。協力会社への発注・見積依頼メールの修正と、BCC の追加です。(1) 税区分が初期値のまま登録された協力会社へのメールで、合計に消費税がもう一度足されていました。明細と発注書の印刷の金額は正しく出ていました。すでに送ったメールの合計金額をご確認ください。(2) 発注・見積依頼メールに BCC の欄を付けました。メール送信履歴にも残ります。(3) 顧客へのメールと発注・見積依頼メールの BCC に、はじめから自社メールアドレスが入ります。送る前に消せます。入れたくないときは、設定の「メール・SMTP設定」の「自社への控え（BCC）」で変えられます。",
-  "notes_en": "KantanProEX 1.0.87 fixes order emails to suppliers and adds BCC. (1) In order and quote request emails, tax was added a second time to the total for suppliers whose tax setting had never been changed from the default. The line items and the printed purchase order were correct. Please check the totals in emails you have already sent. (2) Order and quote request emails now have a BCC field, and the email history records it. (3) Your company email address is now filled in as BCC for emails to customers and suppliers. You can remove it before sending, or turn it off under \"Copy to your company (BCC)\" in the email settings.",
+  "version": "1.0.88",
+  "released": "2027-01-01",
+  "notes": "1.0.88 になりました。ブロックした顧客の定期契約の修正です。ブロックした顧客に定期契約があると、定期請求の一覧に残り、受注書の自動作成・請求書メール・請求予定の予告メールの対象にもなっていました。ブロックしている間は、どれも対象にしません。ブロックを解除すると、また対象になります。契約そのものは解約になりません。もう請求しない契約は、ブロックする前に、契約の状態を「解約」にしてください。Stripe の定期支払いも、ブロックしただけでは止まりません。",
+  "notes_en": "KantanProEX 1.0.88 fixes recurring contracts of blocked customers. A blocked customer with a recurring contract stayed in the recurring billing list, and was still included in automatic order creation, invoice emails and billing reminder emails. All of these now skip customers while they are blocked, and include them again when you unblock them. Blocking does not cancel the contract. If you no longer bill the customer, cancel the contract before you block them. Blocking alone does not stop Stripe subscription payments either.",
   "url": "https://www.kantanpro.com/dl/kantanproex-dt-mac",
-  "version_win": "1.0.87",
+  "version_win": "1.0.88",
   "url_win": "https://www.kantanpro.com/dl/kantanproex-dt-windows",
-  "version_linux": "1.0.87",
+  "version_linux": "1.0.88",
   "url_linux": "https://www.kantanpro.com/dl/kantanproex-dt-linux",
   "promo": {
     "id": "ye2026-last",
