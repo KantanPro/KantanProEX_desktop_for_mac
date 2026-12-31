@@ -886,6 +886,7 @@ function ktp_dt_stripe_sync_subscriptions() {
 		}
 		$st = (string) ( $sub->status ?? '' );
 		if ( in_array( $st, array( 'canceled', 'incomplete_expired' ), true ) ) {
+			ktp_dt_stripe_flag_set( 'ktp_dt_stripe_sub_stopping', $sub_id, true );
 			if ( 'cancelled' !== $c->status && class_exists( 'KTPWP_Contract_DB' ) ) {
 				$db      = KTPWP_Contract_DB::get_instance();
 				$payload = $db->get_contract_payload( (int) $c->id );
@@ -920,12 +921,18 @@ function ktp_dt_stripe_sync_subscriptions() {
 			$r = ktp_dt_stripe_request( 'POST', 'subscriptions/' . rawurlencode( $sub_id ), array( 'cancel_at_period_end' => 'true' ) );
 			if ( ! is_wp_error( $r ) ) {
 				ktp_dt_stripe_flag_set( 'ktp_dt_stripe_sub_cancel_set', $sub_id, true );
+				$cancelling = true;
 			}
 		} elseif ( 'cancelled' !== $c->status && $cancelling && isset( $cancel_set[ $sub_id ] ) ) {
 			$r = ktp_dt_stripe_request( 'POST', 'subscriptions/' . rawurlencode( $sub_id ), array( 'cancel_at_period_end' => 'false' ) );
 			if ( ! is_wp_error( $r ) ) {
 				ktp_dt_stripe_flag_set( 'ktp_dt_stripe_sub_cancel_set', $sub_id, false );
 			}
+		}
+		// 解約が Stripe に伝わったか（契約を消してよいかの判定に使う）
+		$stopping = 'cancelled' === $c->status && $cancelling;
+		if ( $stopping !== isset( ktp_dt_stripe_flag_get( 'ktp_dt_stripe_sub_stopping' )[ $sub_id ] ) ) {
+			ktp_dt_stripe_flag_set( 'ktp_dt_stripe_sub_stopping', $sub_id, $stopping );
 		}
 		// DT で一時停止 → 引き落としを止める（請求しない）。有効に戻したら再開
 		$pausing = ! empty( $sub->pause_collection );
@@ -943,6 +950,17 @@ function ktp_dt_stripe_sync_subscriptions() {
 	}
 	return $out;
 }
+
+// 契約を消してよいか。解約が Stripe に伝わる前に消すと、引き落としだけが続くので待ってもらう
+add_filter(
+	'ktpwp_contract_subscription_stopped',
+	function ( $stopped, $contract ) {
+		$sub_id = (string) ( $contract->stripe_subscription_id ?? '' );
+		return $stopped && isset( ktp_dt_stripe_flag_get( 'ktp_dt_stripe_sub_stopping' )[ $sub_id ] );
+	},
+	10,
+	2
+);
 
 // ---- 設定（「サイトからの受注」の画面の中に出す） ----
 
