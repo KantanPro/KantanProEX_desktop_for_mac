@@ -1,12 +1,12 @@
 {
-  "version": "1.0.84",
-  "released": "2026-12-30",
-  "notes": "1.0.84 になりました。売上・利益・発注書の金額の修正です。(1) 発注書の印刷で、税込（内税）の協力会社の金額に、消費税がもう一度足されていました。お渡しした発注書の金額をご確認ください。(2) 売上レポート・グラフ・売上台帳・仕入・資金繰り・CSV で、税抜と税込の金額が混ざって合計されていました。請求書と同じ税込にそろえました。(3) 利益は、売上と原価を同じ基準で計算するようにしました。自社の登録番号を設定しているときは税抜、していないときは税込で計算します（登録番号の無い協力会社への支払いは、どちらも税込）。過去の受注書の利益の表示も変わることがありますが、請求額は変わりません。(4) 原価を直すと、合計と利益がすぐに正しく変わるようにしました。(5) 英語の Mac・Windows で、2 回目の起動から画面が日本語に戻る不具合を直しました。保存ずみの明細の金額は変わりません。いま有料版ライセンスの年末セール中です（14,800円 → 9,800円、12月31日まで）。",
-  "notes_en": "KantanProEX 1.0.84 corrects sales, profit and purchase order amounts. (1) Printed purchase orders added tax again to suppliers whose prices already include tax. Please check the purchase orders you have sent. (2) The sales report, charts, ledger, purchases, cash flow and CSV mixed amounts with and without tax. They now all include tax, the same as your invoices. (3) Profit now compares sales and costs on the same basis: before tax if your registration number is set, including tax if it is not (payments to suppliers without a number always include tax). The profit shown on past orders may change, but invoiced amounts do not. (4) Totals and profit now update correctly right after you edit a cost. (5) On an English Mac or PC, the app no longer switches back to Japanese the second time you open it. Item amounts already saved are not changed. Year-end sale: the paid license is 9,800 yen (regularly 14,800 yen) until December 31 (JST).",
+  "version": "1.0.86",
+  "released": "2026-12-31",
+  "notes": "1.0.86 になりました。顧客の削除と、データが少ないときの表示の修正です。(1) 顧客を削除しても、その顧客の定期契約が「有効」のまま残り、定期請求の対象になっていました。「通常削除」では契約を解約にし、「完全削除」では契約も削除します。以前の削除で残った契約は、定期請求の一覧に出なくなります。(2) Stripe の定期支払いがある顧客は、請求だけが続くのを防ぐため、先に契約を「解約」にするまで削除できません。(3) サービスや協力会社を 1 件も登録していないときに、「ID: null」の行や、違う案内が出ていたのを直しました。(4) サービスの一覧を読み込めなかったとき、実在しないサービスが選択肢に出ていたのを直しました。",
+  "notes_en": "KantanProEX 1.0.86 fixes customer deletion and what you see when little data has been added. (1) When you deleted a customer, their recurring contracts stayed active and were still billed. A normal deletion now cancels the contracts, and a complete deletion removes them. Contracts left over from earlier deletions no longer appear in the recurring billing list. (2) A customer with a Stripe subscription cannot be deleted until you cancel the contract, so that charges do not continue unnoticed. (3) With no services or suppliers registered, the app showed \"ID: null\" rows or the wrong message. (4) If the service list could not be loaded, a service that does not exist appeared in the picker.",
   "url": "https://www.kantanpro.com/dl/kantanproex-dt-mac",
-  "version_win": "1.0.84",
+  "version_win": "1.0.86",
   "url_win": "https://www.kantanpro.com/dl/kantanproex-dt-windows",
-  "version_linux": "1.0.84",
+  "version_linux": "1.0.86",
   "url_linux": "https://www.kantanpro.com/dl/kantanproex-dt-linux",
   "promo": {
     "id": "ye2026-last",
