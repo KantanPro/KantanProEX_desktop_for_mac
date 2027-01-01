@@ -1,12 +1,12 @@
 {
-  "version": "1.0.88",
+  "version": "1.0.89",
   "released": "2027-01-01",
-  "notes": "1.0.88 になりました。ブロックした顧客の定期契約の修正です。ブロックした顧客に定期契約があると、定期請求の一覧に残り、受注書の自動作成・請求書メール・請求予定の予告メールの対象にもなっていました。ブロックしている間は、どれも対象にしません。ブロックを解除すると、また対象になります。契約そのものは解約になりません。もう請求しない契約は、ブロックする前に、契約の状態を「解約」にしてください。Stripe の定期支払いも、ブロックしただけでは止まりません。",
-  "notes_en": "KantanProEX 1.0.88 fixes recurring contracts of blocked customers. A blocked customer with a recurring contract stayed in the recurring billing list, and was still included in automatic order creation, invoice emails and billing reminder emails. All of these now skip customers while they are blocked, and include them again when you unblock them. Blocking does not cancel the contract. If you no longer bill the customer, cancel the contract before you block them. Blocking alone does not stop Stripe subscription payments either.",
+  "notes": "1.0.89 になりました。スタッフ同士のチャット「スタッフルーム」を追加しました（有料版の機能です）。設定メニューの「LAN 共有」の下にあります。スタッフは、LAN 共有でログインした画面の上の「スタッフルーム」ボタンから開きます。宛先の指定、返信、メールでのお知らせができます（宛先を選んだメッセージも、ほかのスタッフに見えます）。古い話は、オーナーが「アーカイブしてクリア」で片付けられ、あとから履歴で見られます。",
+  "notes_en": "KantanProEX 1.0.89 adds Staff room, a chat for your staff (a paid feature). Find it in the Settings menu, below LAN sharing. Staff who log in over LAN sharing open it with the Staff room button at the top of the screen. You can choose recipients, reply, and notify people by email (messages with recipients are still visible to other staff). The owner can archive and clear old messages, and read them later in the archive history.",
   "url": "https://www.kantanpro.com/dl/kantanproex-dt-mac",
-  "version_win": "1.0.88",
+  "version_win": "1.0.89",
   "url_win": "https://www.kantanpro.com/dl/kantanproex-dt-windows",
-  "version_linux": "1.0.88",
+  "version_linux": "1.0.89",
   "url_linux": "https://www.kantanpro.com/dl/kantanproex-dt-linux",
   "promo": {
     "id": "ye2026-last",
