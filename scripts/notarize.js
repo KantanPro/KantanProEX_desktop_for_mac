@@ -13,12 +13,16 @@ const { withKeychain, IDENTITY } = require('./codesign-keychain.js');
 const PROFILE = process.env.KTP_NOTARY_PROFILE || 'kantanpro-notary';
 
 function submit(file) {
-  let out;
-  try {
-    out = execFileSync('xcrun', ['notarytool', 'submit', file, '--keychain-profile', PROFILE, '--wait', '--timeout', '60m', '--output-format', 'json'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'] });
-  } catch (e) {
-    out = e.stdout || '';
-    if (!out) throw e;
+  let out = '';
+  // 遅い回線では、アップロードが途中で切れる（deadlineExceeded）。結果が返らなかったときだけ、送り直す
+  for (let n = 1; !out; n++) {
+    try {
+      out = execFileSync('xcrun', ['notarytool', 'submit', file, '--keychain-profile', PROFILE, '--wait', '--timeout', '60m', '--output-format', 'json', ...(n % 2 ? [] : ['--no-s3-acceleration'])], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'] });
+    } catch (e) {
+      out = e.stdout || '';
+      if (!out && n >= 5) throw e;
+      if (!out) console.log(`  • 公証への送信が途中で切れたので、送り直します（${n + 1} 回目）`);
+    }
   }
   const r = JSON.parse(out);
   if (r.status === 'Accepted') return;
